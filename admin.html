@@ -7,27 +7,31 @@
 <style>
   * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
   body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; }
-  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:8px; font-size:13px; font-weight:bold; }
-  .screen-wrap { min-height:calc(100vh - 56px); background:url('https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
-  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 30%, rgba(247,248,250,0.96) 55%, #F7F8FA 100%); padding:16px 16px 30px; }
-  .hero-full { position:relative; height:220px; border-radius:18px; overflow:hidden; margin-bottom:16px; }
+  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; }
+  .screen-wrap { min-height:calc(100vh - 52px); background:url('https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
+  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 28%, rgba(247,248,250,0.96) 55%, #F7F8FA 100%); padding:14px 14px 30px; }
+  .hero-full { position:relative; height:200px; border-radius:18px; overflow:hidden; margin-bottom:14px; }
   .hero-full img { width:100%; height:100%; object-fit:cover; }
-  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:16px; color:#fff; }
-  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
+  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#fff; }
+  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
   .badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:bold; background:#FFF3E0; color:#ED6C02; }
   .badge-ok { background:#E8F5E9; color:#2E7D32; }
-  .btn { width:100%; padding:12px; background:#0F6B4F; color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .btn { width:100%; padding:12px; background:#0F6B4F; color:#fff; border:none; border-radius:10px; font-size:13.5px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .btn-sec { background:#fff; color:#0F6B4F; border:2px solid #0F6B4F; }
   .btn-danger { background:#D32F2F; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:4px; }
+  .tab { padding:9px 12px; border-radius:10px; font-size:12.5px; font-weight:bold; cursor:pointer; background:#fff; color:#0F6B4F; border:1px solid #0F6B4F; white-space:nowrap; }
+  .tab.active { background:#0F6B4F; color:#fff; }
 </style>
 </head>
 <body>
 
 <div class="top-bar">
   <a href="index.html">‹ البوابة</a>
-  <span style="font-size:16px;font-weight:bold;">🛠️ لوحة الإدارة</span>
-  <span>الإدارة</span>
+  <span style="font-size:15.5px;font-weight:bold;">🛠️ لوحة الإدارة</span>
+  <a href="driver.html">الكابتن ›</a>
 </div>
 
 <div class="screen-wrap"><div class="screen-overlay" id="mainContent"></div></div>
@@ -47,18 +51,20 @@
     c.innerHTML = `
       <div class="hero-full">
         <img src="https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1600&q=90">
-        <div class="hero-text"><h2>🛠️ لوحة الإدارة والرقابة</h2><p>متابعة حية لطلبات العملاء والكباتن والوجهات</p></div>
+        <div class="hero-text"><h2>🛠️ لوحة الإدارة والرقابة</h2><p>متابعة الطلبات · الكباتن · الشكاوى · الوجهات · الامتثال</p></div>
       </div>
 
       <div class="grid2">
-        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:12px;color:#666;">إجمالي الحجوزات</p><h2 style="color:#0F6B4F;">${db.length}</h2></div>
-        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:12px;color:#666;">عمولة المنصة (13%)</p><h2 style="color:#0F6B4F;">${commission} ر.س</h2></div>
+        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:11.5px;color:#666;">إجمالي الحجوزات</p><h2 style="color:#0F6B4F;">${db.length}</h2></div>
+        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:11.5px;color:#666;">عمولة المنصة 13%</p><h2 style="color:#0F6B4F;">${commission} ر.س</h2></div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button class="btn ${tab==='bookings'?'':'btn-sec'}" onclick="tab='bookings'; render();">📋 الحجوزات الحية</button>
-        <button class="btn ${tab==='drivers'?'':'btn-sec'}" onclick="tab='drivers'; render();">👤 الكباتن</button>
-        <button class="btn ${tab==='complaints'?'':'btn-sec'}" onclick="tab='complaints'; render();">🚨 الشكاوى</button>
+      <div class="tabs">
+        <div class="tab ${tab==='bookings'?'active':''}" onclick="tab='bookings'; render();">📋 الحجوزات</div>
+        <div class="tab ${tab==='drivers'?'active':''}" onclick="tab='drivers'; render();">👤 الكباتن</div>
+        <div class="tab ${tab==='complaints'?'active':''}" onclick="tab='complaints'; render();">🚨 الشكاوى</div>
+        <div class="tab ${tab==='routes'?'active':''}" onclick="tab='routes'; render();">🗺️ الوجهات</div>
+        <div class="tab ${tab==='finance'?'active':''}" onclick="tab='finance'; render();">💰 المالية</div>
       </div>
 
       ${tab==='bookings' ? `
@@ -72,10 +78,11 @@
             </div>
             <p style="margin-top:6px;">👤 العميل: <b>${b.clientName}</b> · 📱 ${b.clientPhone}</p>
             <p>🆔 الهوية: ${b.clientId}</p>
+            <p>🚗 الكابتن: ${b.driver||'محمد العتيبي'}</p>
             <p>📍 من: ${b.from} → إلى: ${b.to}</p>
             <p>📌 نقطة التجمع: ${b.pickup}</p>
             <p>📋 التفاصيل: ${b.details}</p>
-            <p>💰 المبلغ: <b>${b.price} ريال</b> · التاريخ: ${b.date||''}</p>
+            <p>💰 المبلغ: <b>${b.price} ريال</b> · 🕒 ${b.date||''}</p>
             ${!b.status.includes('تم')?`<button class="btn btn-danger" onclick="cancelBooking(${idx})">إلغاء الطلب وإبلاغ العميل</button>`:''}
           </div>
         `).join('')}
@@ -84,25 +91,58 @@
       ${tab==='drivers' ? `
         <h3 style="margin-bottom:8px;">👤 إدارة الكباتن والأولويات</h3>
         <div class="plain-card">
-          <b>محمد العتيبي</b> — ⭐4.8 · سيارة 7 ركاب
+          <b>محمد العتيبي</b> — ⭐4.8 · 7 ركاب
           <p>الحالة: 🟢 متاح · الأولوية: #1 (FIFO)</p>
-          <p>الوثائق: ✅ الهوية · ✅ الرخصة · ✅ الاستمارة · ✅ التأمين</p>
+          <p>الوثائق: ✅ هوية · ✅ رخصة · ✅ استمارة · ✅ تأمين</p>
+          <p>الإلغاءات هذا الأسبوع: 0</p>
           <button class="btn btn-danger" onclick="alert('تم تعليق الكابتن مؤقتاً')">تعليق مؤقت</button>
         </div>
         <div class="plain-card">
-          <b>علي أحمد</b> — ⭐4.6 · سيارة 9 ركاب
+          <b>علي أحمد</b> — ⭐4.6 · 9 ركاب
           <p>الحالة: 🚗 مسافر في الخط · الأولوية: #2</p>
-          <p>الحجوزات الجديدة تتجه للتالي تلقائياً</p>
+          <p>الطلبات الجديدة تتجه للتالي تلقائياً</p>
         </div>
       ` : ''}
 
       ${tab==='complaints' ? `
-        <h3 style="margin-bottom:8px;">🚨 الشكاوى والتقييمات</h3>
+        <h3 style="margin-bottom:8px;">🚨 الشكاوى والتقييمات والملاحظات</h3>
         <div class="plain-card">
           <b>#C-001 — العميل أحمد</b>
           <p>ضد الكابتن محمد · السبب: تأخر السائق</p>
-          <p>الحل المقترح: استرداد نصف المبلغ + تنبيه الكابتن</p>
+          <p>الحل: استرداد نصف المبلغ + تنبيه الكابتن</p>
           <button class="btn" onclick="alert('تم حل الشكوى وإشعار العميل')">حل الشكوى</button>
+        </div>
+        <div class="plain-card">
+          <b>#F-001 — ملاحظة عميل</b>
+          <p>"أقترح إضافة مسار الرياض → أبها"</p>
+          <button class="btn btn-sec" onclick="tab='routes'; render();">تحويل لوجهة جديدة</button>
+        </div>
+      ` : ''}
+
+      ${tab==='routes' ? `
+        <h3 style="margin-bottom:8px;">🗺️ فتح وجهات جديدة</h3>
+        <div class="plain-card">
+          <p>🟢 الرياض → الدمام (نشط · 12 كابتن)</p>
+          <p>🟢 الرياض → القصيم (نشط · 8 كباتن)</p>
+          <hr style="margin:8px 0;">
+          <b>🆕 طلب وجهة: الرياض → أبها</b>
+          <p>المصدر: ملاحظة عميل #F-001 · الحالة: قيد الدراسة</p>
+          <p>دراسة الجدوى: 15 رحلة/أسبوع · إيراد متوقع 85,000 ريال/شهر</p>
+          <button class="btn" onclick="alert('تم اعتماد إطلاق الوجهة تجريبياً بـ 5 كباتن')">اعتماد الإطلاق</button>
+        </div>
+      ` : ''}
+
+      ${tab==='finance' ? `
+        <h3 style="margin-bottom:8px;">💰 التسويات والفواتير الضريبية</h3>
+        <div class="plain-card">
+          <p>إجمالي المستحقات للكباتن: ${(total*0.87).toFixed(1)} ر.س</p>
+          <p>عمولة المنصة (13%): ${commission} ر.س</p>
+          <p>ضريبة القيمة المضافة المحصلة (15%): ${(total*0.15).toFixed(1)} ر.س</p>
+          <button class="btn" onclick="alert('تم تصدير الفواتير لـ ZATCA')">تصدير الفواتير لـ ZATCA</button>
+        </div>
+        <div class="plain-card">
+          <p>📄 تقارير الامتثال (TGA): تصدير PDF/CSV</p>
+          <p>🛡️ سجل التدقيق وطلبات PDPL</p>
         </div>
       ` : ''}
     `;
