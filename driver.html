@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>واجهة الكابتن - النقل بين المدن</title>
+<style>
+  * { box-sizing: border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
+  body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; }
+  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:8px; font-size:13px; font-weight:bold; }
+  .screen-wrap { min-height:calc(100vh - 56px); background:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
+  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 32%, rgba(247,248,250,0.96) 58%, #F7F8FA 100%); padding:16px 16px 30px; }
+  .hero-full { position:relative; height:230px; border-radius:18px; overflow:hidden; margin-bottom:16px; }
+  .hero-full img { width:100%; height:100%; object-fit:cover; }
+  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:16px; color:#fff; }
+  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
+  .btn { width:100%; padding:14px; background:#0F6B4F; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .btn:disabled { background:#ccc; cursor:not-allowed; }
+  .btn-sec { background:#fff; color:#0F6B4F; border:2px solid #0F6B4F; }
+  .btn-warn { background:#ED6C02; }
+  .badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:bold; background:#FFF3E0; color:#ED6C02; }
+  .input { width:100%; padding:12px; border:1px solid #ccc; border-radius:10px; margin:8px 0; font-size:14.5px; background:#fff; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="index.html">‹ البوابة</a>
+  <span style="font-size:16px;font-weight:bold;">🚗 واجهة الكابتن</span>
+  <span>الكابتن</span>
+</div>
+
+<div class="screen-wrap"><div class="screen-overlay" id="mainContent"></div></div>
+
+<script>
+  const IMG = {
+    road:"https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90",
+    desert:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=90"
+  };
+  function getDB(){ return JSON.parse(localStorage.getItem('ride_bookings') || '[]'); }
+  function saveDB(a){ localStorage.setItem('ride_bookings', JSON.stringify(a)); }
+
+  let screen = 'login';
+  let driverAvailable = false;
+
+  function render(){
+    const c = document.getElementById('mainContent');
+    const db = getDB();
+    const active = db.filter(b => b.status !== 'تم التسليم ✅');
+
+    if(screen==='login'){
+      c.innerHTML=`
+        <div class="hero-full"><img src="${IMG.road}"><div class="hero-text"><h2>🚗 بوابة الكابتن</h2><p>التحقق عبر أبشر + جاهزية السيارة + استقبال الطلبات</p></div></div>
+        <div class="plain-card">
+          <h3>📄 توثيق الكابتن</h3>
+          <p>☑️ رخصة القيادة (Absher)</p>
+          <p>☑️ استمارة السيارة (Absher)</p>
+          <p>☑️ التأمين (Absher)</p>
+          <p>☑️ الفحص الدوري</p>
+          <label style="display:block;margin-top:10px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أقر أن السيارة نظيفة والمكيف والمقاعد والإطارات جاهزة</label>
+          <label style="display:block;margin-top:6px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أوافق على الالتزامات (الحجز الموجه ملزم)</label>
+          <button class="btn" id="readyBtn" disabled onclick="driverAvailable=true; screen='home'; render();">تفعيل "متاح لاستقبال الركاب"</button>
+        </div>`;
+    }
+
+    else if(screen==='home'){
+      c.innerHTML=`
+        <div class="hero-full"><img src="${driverAvailable?IMG.road:IMG.desert}"><div class="hero-text"><h2>${driverAvailable?'🟢 متاح لاستقبال الركاب':'🔴 غير متاح حالياً'}</h2><p>الأولوية: #1 (FIFO) · اضغط للتبديل</p></div></div>
+        <button class="btn btn-sec" onclick="driverAvailable=!driverAvailable; render();">${driverAvailable?'إيقاف التوفر مؤقتاً':'تفعيل "متاح" الآن'}</button>
+
+        <h3 style="margin:16px 0 8px;">🔔 إشعارات الحجوزات الموجهة (${active.length})</h3>
+        ${active.length===0?'<div class="plain-card"><p>لا توجد طلبات جديدة. اذهب إلى <a href="client.html" style="color:#0F6B4F;font-weight:bold;">واجهة العميل</a> واحجز رحلة لتظهر هنا فوراً!</p></div>':''}
+        ${active.map(b=>`
+          <div class="plain-card" style="border-right:4px solid #0F6B4F;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><b>${b.id} — ${b.type}</b><span class="badge">${b.status}</span></div>
+            <p style="margin-top:6px;">👤 العميل: <b>${b.clientName}</b> · 📱 ${b.clientPhone}</p>
+            <p>🆔 الهوية: ${b.clientId}</p>
+            <p>📍 من: ${b.from} → إلى: ${b.to}</p>
+            <p>📌 نقطة التجمع: <b>${b.pickup}</b></p>
+            <p>📋 التفاصيل: ${b.details}</p>
+            <p>💰 المبلغ: <b>${b.price} ريال</b></p>
+            ${b.type==='طرد'?`
+              <input class="input" id="code-${b.id}" placeholder="أدخل كود تسليم الطرد (6 أرقام)">
+              <button class="btn" onclick="deliver('${b.id}')">تأكيد تسليم الطرد</button>
+            `:`
+              <button class="btn btn-warn" onclick="screen='travel'; render();">🚗 اكتفيت — انطلاق للخط</button>
+            `}
+          </div>
+        `).join('')}
+      `;
+    }
+
+    else if(screen==='travel'){
+      c.innerHTML=`
+        <div class="hero-full"><img src="${IMG.desert}"><div class="hero-text"><h2>🚗 مسافر في الخط</h2><p>الحجوزات الجديدة تنتقل للتالي في الترتيب</p></div></div>
+        <div class="plain-card">
+          <h3>الرحلة جارية</h3>
+          <p>الحجوزات المؤكدة تبقى معك حتى الوصول.</p>
+          <button class="btn" onclick="screen='home'; render();">🏁 وصلت — إنهاء الرحلة</button>
+        </div>`;
+    }
+  }
+
+  function deliver(id){
+    const val = document.getElementById('code-'+id)?.value.trim();
+    const db = getDB();
+    const b = db.find(x=>x.id===id);
+    if(!b) return;
+    if(val === b.code){
+      b.status = 'تم التسليم ✅';
+      saveDB(db);
+      alert('✅ تم تسليم الطرد بنجاح!');
+      render();
+    } else {
+      alert('❌ كود التسليم غير صحيح');
+    }
+  }
+
+  render();
+  // تحديث تلقائي كل ثانيتين لاستقبال حجوزات العميل الجديدة لحظياً
+  setInterval(render, 2000);
+</script>
+</body>
+</html>
