@@ -3,80 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تجربة مستخدم تفاعلية V5 - تطبيق النقل بين المدن</title>
+<title>تطبيق النقل بين المدن - تجربة تفاعلية V6</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body { background: #e9ecef; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-  .phone { width: 390px; height: 820px; background: #fff; border-radius: 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; border: 8px solid #222; }
-  .header { background: #0F6B4F; color: #fff; padding: 14px 16px; font-weight: bold; font-size: 17px; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
-  .header button { background: none; border: none; color: #fff; font-size: 15px; cursor: pointer; font-weight: bold; }
-  .content { flex: 1; padding: 16px; overflow-y: auto; background: #F7F8FA; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding: 0; }
+  body { background: #0F6B4F; min-height: 100vh; display: flex; flex-direction: column; color: #1A1A1A; }
 
-  .hero-slider { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; scrollbar-width: none; }
+  /* شريط علوي ثابت ملء العرض */
+  .header { background: #0F6B4F; color: #fff; padding: 16px 20px; font-weight: bold; font-size: 19px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .header button { background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 15px; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+  /* المحتوى ملء الشاشة */
+  .content { flex: 1; padding: 16px; background: #F4F6F8; overflow-y: auto; width: 100%; }
+
+  /* خلفية رئيسية كاملة وواضحة */
+  .hero-banner { position: relative; width: 100%; height: 240px; border-radius: 18px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+  .hero-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.15)); display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; color: #fff; }
+  .hero-overlay h2 { font-size: 22px; margin-bottom: 4px; }
+  .hero-overlay p { font-size: 14px; opacity: 0.95; }
+
+  /* شريط صور المدن الواضحة */
+  .hero-slider { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; scrollbar-width: none; }
   .hero-slider::-webkit-scrollbar { display: none; }
-  .hero-card { min-width: 130px; height: 85px; border-radius: 12px; overflow: hidden; position: relative; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
-  .hero-card img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-card span { position: absolute; bottom: 0; right: 0; left: 0; background: linear-gradient(transparent, rgba(0,0,0,0.75)); color: #fff; font-size: 12px; font-weight: bold; padding: 18px 8px 6px; }
+  .hero-card { min-width: 160px; height: 110px; border-radius: 14px; overflow: hidden; position: relative; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-card span { position: absolute; bottom: 0; right: 0; left: 0; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; font-size: 14px; font-weight: bold; padding: 24px 10px 8px; }
 
-  .card { background: #fff; border-radius: 12px; padding: 0; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; border: 1px solid #eee; overflow: hidden; display: flex; align-items: center; }
-  .card-thumb { width: 86px; height: 86px; object-fit: cover; flex-shrink: 0; }
-  .card-body { padding: 12px; flex: 1; }
-  .card h3 { margin: 0 0 5px; font-size: 15px; color: #1A1A1A; }
-  .card p { margin: 2px 0; font-size: 12.5px; color: #555; }
+  /* بطاقات الخدمات بصور كبيرة وواضحة */
+  .card { background: #fff; border-radius: 16px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); cursor: pointer; border: 1px solid #eee; overflow: hidden; display: flex; align-items: center; transition: transform 0.15s; }
+  .card:active { transform: scale(0.99); }
+  .card-thumb { width: 110px; height: 110px; object-fit: cover; flex-shrink: 0; display: block; }
+  .card-body { padding: 14px; flex: 1; }
+  .card h3 { margin-bottom: 6px; font-size: 17px; color: #1A1A1A; }
+  .card p { margin: 2px 0; font-size: 13.5px; color: #555; }
 
-  .plain-card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #eee; }
-  .banner { width: 100%; height: 120px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+  /* بطاقات نصية */
+  .plain-card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); border: 1px solid #eee; }
+  .banner-full { width: 100%; height: 200px; object-fit: cover; border-radius: 16px; margin-bottom: 14px; display: block; box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
 
-  .btn { width: 100%; padding: 13px; background: #0F6B4F; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  /* أزرار */
+  .btn { width: 100%; padding: 15px; background: #0F6B4F; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
   .btn:disabled { background: #ccc; cursor: not-allowed; }
-  .btn-sec { background: #fff; color: #0F6B4F; border: 1px solid #0F6B4F; }
+  .btn-sec { background: #fff; color: #0F6B4F; border: 2px solid #0F6B4F; }
   .btn-warn { background: #ED6C02; }
-  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
-  .chip { padding: 8px 14px; border-radius: 20px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+  .chip { padding: 10px 16px; border-radius: 22px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; }
   .chip.active { background: #0F6B4F; color: #fff; border-color: #0F6B4F; }
   .chip.disabled { background: #eee; color: #aaa; cursor: not-allowed; border-color: #ddd; }
-  .seat { width: 40px; height: 40px; border-radius: 8px; display: inline-flex; justify-content: center; align-items: center; margin: 4px; cursor: pointer; font-weight: bold; border: 1px solid #ccc; }
+  .seat { width: 44px; height: 44px; border-radius: 10px; display: inline-flex; justify-content: center; align-items: center; margin: 4px; cursor: pointer; font-weight: bold; border: 1px solid #ccc; }
   .seat.free { background: #E8F5E9; color: #2E7D32; }
   .seat.taken { background: #FFEBEE; color: #D32F2F; cursor: not-allowed; }
   .seat.selected { background: #0F6B4F; color: #fff; }
-  .input, select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 10px; font-size: 14px; background: #fff; }
-  .price-row { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
-  .total { font-weight: bold; font-size: 16px; border-top: 1px solid #eee; padding-top: 8px; margin-top: 6px; }
-  .error-box { background: #FFEBEE; color: #D32F2F; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; border: 1px solid #FFCDD2; }
-  .success-box { background: #E8F5E9; color: #2E7D32; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
-  .gps-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .input, select { width: 100%; padding: 13px; border: 1px solid #ccc; border-radius: 10px; margin-bottom: 12px; font-size: 15px; background: #fff; }
+  label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; color: #333; }
+  .price-row { display: flex; justify-content: space-between; font-size: 14px; margin: 5px 0; }
+  .total { font-weight: bold; font-size: 17px; border-top: 1px solid #eee; padding-top: 8px; margin-top: 6px; }
+  .error-box { background: #FFEBEE; color: #D32F2F; padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; border: 1px solid #FFCDD2; }
+  .success-box { background: #E8F5E9; color: #2E7D32; padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; }
+  .gps-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
   .gps-row select { margin-bottom: 0; flex: 1; }
+  .footer-bar { padding: 12px 16px; background: #fff; border-top: 1px solid #eee; display: flex; flex-direction: column; gap: 8px; }
 </style>
 </head>
 <body>
 
-<div class="phone">
-  <div class="header">
-    <button id="backBtn" onclick="goBack()" style="visibility:hidden;">› رجوع</button>
-    <span id="screenTitle">تسجيل العميل</span>
-    <span>🇸🇦</span>
-  </div>
-  <div class="content" id="mainContent"></div>
-  <div style="padding:10px 14px;background:#fff;border-top:1px solid #eee;" id="footer"></div>
+<div class="header">
+  <button id="backBtn" onclick="goBack()" style="visibility:hidden;">› رجوع</button>
+  <span id="screenTitle">تسجيل العميل</span>
+  <span>🇸🇦</span>
 </div>
 
+<div class="content" id="mainContent"></div>
+<div class="footer-bar" id="footer"></div>
+
 <script>
+  // صور معالم سعودية عالية الدقة والوضوح
   const SAUDI_IMAGES = {
-    riyadh: "https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=400&q=80",
-    kingdom: "https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=400&q=80",
-    jeddah: "https://images.unsplash.com/photo-1590076215667-875d7b9f5f4e?auto=format&fit=crop&w=400&q=80",
-    alula: "https://images.unsplash.com/photo-1682687982501-1e58ab814714?auto=format&fit=crop&w=400&q=80",
-    desert: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=400&q=80",
-    abha: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=400&q=80",
-    road: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=400&q=80",
-    car: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=80",
-    family: "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=400&q=80",
-    parcel: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=400&q=80"
+    kingdom: "https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1200&q=90",
+    riyadh: "https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=1200&q=90",
+    jeddah: "https://images.unsplash.com/photo-1590076215667-875d7b9f5f4e?auto=format&fit=crop&w=1200&q=90",
+    alula: "https://images.unsplash.com/photo-1682687982501-1e58ab814714?auto=format&fit=crop&w=1200&q=90",
+    desert: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=90",
+    abha: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=90",
+    road: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=90",
+    car: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=90",
+    family: "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=90",
+    parcel: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=90"
   };
 
   const CITIES = ['الرياض', 'الدمام', 'جدة', 'مكة المكرمة', 'القصيم', 'أبها', 'الخبر', 'الطائف'];
 
-  // محاكاة مطابقة إحداثيات GPS لمدن المملكة
   function nearestCity(lat, lng) {
     const points = [
       { name:'الرياض', lat:24.7136, lng:46.6753 },
@@ -156,11 +172,9 @@
   }
 
   function detectLocation() {
-    const status = document.getElementById('gpsStatus');
-    if (status) status.innerText = '⏳ جاري تحديد موقعك...';
     if (!navigator.geolocation) {
       currentCity = 'الرياض';
-      if (status) status.innerText = '⚠️ GPS غير مدعوم — تم اختيار الرياض افتراضياً';
+      alert('⚠️ GPS غير مدعوم — تم اختيار الرياض افتراضياً');
       render(); return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -170,12 +184,11 @@
         alert('📍 تم تحديد موقعك: ' + city);
         render();
       },
-      err => {
-        // في حال رفض الإذن أو عدم توفر GPS نعرض تنبيهاً ونترك الخيار اليدوي
-        alert('⚠️ لم يتم السماح بالوصول للموقع (أو غير متاح). يمكنك اختيار المدينة يدوياً.');
+      () => {
+        alert('⚠️ لم يتم السماح بالوصول للموقع. يمكنك اختيار المدينة يدوياً.');
         render();
       },
-      { timeout: 5000 }
+      { timeout: 6000 }
     );
   }
 
@@ -195,9 +208,16 @@
     // ================= 1. تسجيل العميل =================
     if (currentScreen === 'register') {
       c.innerHTML = `
-        <img class="banner" src="${SAUDI_IMAGES.kingdom}" alt="المملكة العربية السعودية">
-        <h2 style="margin-top:0;">👤 إنشاء حساب راكب</h2>
-        <p style="font-size:13px;color:#666;">أهلاً بك في خدمة النقل بين مدن المملكة 🇸🇦</p>
+        <div class="hero-banner">
+          <img src="${SAUDI_IMAGES.kingdom}" alt="المملكة العربية السعودية">
+          <div class="hero-overlay">
+            <h2>أهلاً بك في المملكة 🇸🇦</h2>
+            <p>خدمة النقل بين المدن — سجّل حسابك للبدء</p>
+          </div>
+        </div>
+
+        <h2 style="margin-bottom:8px;">👤 إنشاء حساب راكب</h2>
+        <p style="font-size:13.5px;color:#666;margin-bottom:14px;">يجب إكمال البيانات والتأكد من العمر (18+) قبل الحجز</p>
 
         <label>الاسم الكامل:</label>
         <input class="input" id="regName" placeholder="مثال: أحمد محمد" value="${user.name}" oninput="validateRegistration()">
@@ -208,7 +228,7 @@
         <label>رقم الجوال:</label>
         <input class="input" id="regPhone" type="tel" placeholder="05XXXXXXXX" value="${user.phone}" oninput="validateRegistration()">
 
-        <label>تاريخ الميلاد (للتأكد من 18+):</label>
+        <label>تاريخ الميلاد:</label>
         <input class="input" id="regDob" type="date" value="${user.dob}" oninput="validateRegistration()">
 
         <label>الجنسية:</label>
@@ -216,7 +236,7 @@
 
         <div id="regMsg"></div>
 
-        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px;">
+        <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:6px;">
           <input type="checkbox" id="regAgree" onchange="validateRegistration()"> أوافق على الشروط وسياسة الخصوصية (PDPL)
         </label>
 
@@ -228,6 +248,14 @@
     // ================= 2. الرئيسية =================
     else if (currentScreen === 'home') {
       c.innerHTML = `
+        <div class="hero-banner">
+          <img src="${SAUDI_IMAGES.riyadh}" alt="الرياض">
+          <div class="hero-overlay">
+            <h2>مرحباً، ${user.name || 'أحمد'} 👋</h2>
+            <p>موقعك الحالي: <b>${currentCity}</b> 📍 — إلى أين تريد السفر؟</p>
+          </div>
+        </div>
+
         <div class="hero-slider">
           <div class="hero-card"><img src="${SAUDI_IMAGES.riyadh}"><span>الرياض</span></div>
           <div class="hero-card"><img src="${SAUDI_IMAGES.jeddah}"><span>جدة</span></div>
@@ -235,9 +263,6 @@
           <div class="hero-card"><img src="${SAUDI_IMAGES.abha}"><span>أبها</span></div>
           <div class="hero-card"><img src="${SAUDI_IMAGES.desert}"><span>الدرعية</span></div>
         </div>
-
-        <h2>مرحباً، ${user.name || 'أحمد'} 👋</h2>
-        <p style="color:#666;font-size:13px;margin-top:0;">موقعك الحالي: <b>${currentCity}</b> 📍</p>
 
         <div class="card" onclick="goTo('search')">
           <img class="card-thumb" src="${SAUDI_IMAGES.road}">
@@ -251,7 +276,7 @@
           <img class="card-thumb" src="${SAUDI_IMAGES.car}">
           <div class="card-body">
             <h3>🚗 حجز كامل السيارة (أفراد)</h3>
-            <p>سيارة خاصة + نقطة تجمع + 4/7/9 ركاب</p>
+            <p>سيارة خاصة + نقطة تجمع + اختيار 4/7/9 ركاب</p>
           </div>
         </div>
 
@@ -272,20 +297,21 @@
         </div>
       `;
       f.innerHTML = `
-        <button class="btn btn-sec" onclick="detectLocation()">📍 تحديد موقعي تلقائياً</button>
+        <button class="btn btn-sec" onclick="detectLocation()">📍 تحديد موقعي تلقائياً (GPS)</button>
         <button class="btn btn-sec" onclick="goTo('driverLogin')">🚗 دخول الكابتن (تجربة)</button>
       `;
     }
 
-    // ================= 3. ركاب مشترك (بحث) =================
+    // ================= 3. ركاب مشترك =================
     else if (currentScreen === 'search') {
       const free = seats.filter(s=>!s.taken).length;
       c.innerHTML = `
+        <img class="banner-full" src="${SAUDI_IMAGES.road}">
         <div class="gps-row">
           <select class="input" onchange="currentCity=this.value">
             ${CITIES.map(city => `<option ${city===currentCity?'selected':''}>${city}</option>`).join('')}
           </select>
-          <button class="btn btn-sec" style="width:auto;padding:10px 12px;margin:0;" onclick="detectLocation()">📍 GPS</button>
+          <button class="btn btn-sec" style="width:auto;padding:12px 14px;margin:0;" onclick="detectLocation()">📍 GPS</button>
         </div>
         <input class="input" value="الدمام" placeholder="إلى">
         <div class="card" onclick="goTo('details')">
@@ -293,7 +319,7 @@
           <div class="card-body">
             <h3>🚙 سيارة 7 ركاب — محمد ⭐4.8</h3>
             <p>✅ جاهزة · 🪑 ${free} مقاعد متبقية</p>
-            <div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:5px 12px;margin:0;">احجز</span></div>
+            <div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:6px 14px;margin:0;">احجز</span></div>
           </div>
         </div>
       `;
@@ -301,7 +327,7 @@
     }
     else if (currentScreen === 'details') {
       c.innerHTML = `
-        <img class="banner" src="${SAUDI_IMAGES.road}">
+        <img class="banner-full" src="${SAUDI_IMAGES.road}">
         <div class="plain-card">
           <h3>08:00 → 12:30 · ${currentCity} → الدمام</h3>
           <p>📍 محطة قطار ${currentCity} — بوابة 3</p>
@@ -338,13 +364,13 @@
     }
     else if (currentScreen === 'confirm') {
       c.innerHTML = `
-        <img class="banner" src="${SAUDI_IMAGES.riyadh}">
+        <img class="banner-full" src="${SAUDI_IMAGES.riyadh}">
         <div class="plain-card" style="text-align:center;">
           <h2 style="color:#2E7D32;">✅ تم تأكيد حجزك!</h2>
           <p>👤 الراكب: ${user.name}</p>
           <p>👤 الكابتن: محمد العتيبي ⭐4.8</p>
           <p>🚙 أ ب ج 1234</p>
-          <div style="font-size:55px;margin:12px;">🎫</div>
+          <div style="font-size:60px;margin:12px;">🎫</div>
           <p>رقم الحجز: #A12345</p>
         </div>
         <button class="btn" onclick="goTo('home')">العودة للرئيسية</button>
@@ -357,7 +383,7 @@
       const isFamily = currentScreen === 'family';
       const price = selectedCarType === 4 ? 380 : selectedCarType === 7 ? 520 : 650;
       c.innerHTML = `
-        <img class="banner" src="${isFamily ? SAUDI_IMAGES.family : SAUDI_IMAGES.car}">
+        <img class="banner-full" src="${isFamily ? SAUDI_IMAGES.family : SAUDI_IMAGES.car}">
         <div class="plain-card"><h3>${isFamily ? '👨‍👩‍👧 حجز عوائل' : '🚗 حجز كامل السيارة'}</h3><p>✅ سيارة خاصة — لا مشاركة</p></div>
         <label>نقطة التجمع:</label>
         <input class="input" value="${isFamily ? 'فندق موفنبيك — ' + currentCity : 'بيتي — ' + currentCity}">
@@ -379,7 +405,7 @@
     // ================= 5. إرسال طرد =================
     else if (currentScreen === 'parcelReq') {
       c.innerHTML = `
-        <img class="banner" src="${SAUDI_IMAGES.parcel}">
+        <img class="banner-full" src="${SAUDI_IMAGES.parcel}">
         <div class="plain-card"><h3>📦 إرسال طرد مع الكابتن</h3><p>من محطة إلى محطة</p></div>
         <label>محطة التسليم (${currentCity}):</label>
         <select class="input"><option>محطة درب الوطن — ${currentCity}</option><option>محطة سباتكو — ${currentCity}</option></select>
@@ -448,7 +474,7 @@
     // ================= 6. الكابتن =================
     else if (currentScreen === 'driverLogin') {
       c.innerHTML = `
-        <img class="banner" src="${SAUDI_IMAGES.road}">
+        <img class="banner-full" src="${SAUDI_IMAGES.road}">
         <div class="plain-card"><h3>🚗 تسجيل الكابتن</h3><p>تم التحقق عبر أبشر ✅</p></div>
         <button class="btn" onclick="goTo('driverReady')">متابعة للجاهزية</button>
       `;
