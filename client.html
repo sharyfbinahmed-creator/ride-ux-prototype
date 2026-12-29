@@ -15,13 +15,9 @@
   .screen-wrap { min-height:calc(100vh - 52px); background-size:cover; background-position:center; background-attachment:fixed; }
   .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 25%, rgba(247,248,250,0.96) 48%, #F7F8FA 100%); padding:14px 14px 28px; }
   body.dark .screen-overlay { background:linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(18,18,18,0.9) 45%, #121212 100%); }
-  .hero-full { position:relative; width:100%; height:185px; border-radius:18px; overflow:hidden; margin-bottom:10px; }
+  .hero-full { position:relative; width:100%; height:190px; border-radius:18px; overflow:hidden; margin-bottom:12px; }
   .hero-full img { width:100%; height:100%; object-fit:cover; }
   .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#fff; }
-  .cities-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
-  .city-card { min-width:115px; height:75px; border-radius:14px; overflow:hidden; position:relative; flex-shrink:0; }
-  .city-card img { width:100%; height:100%; object-fit:cover; }
-  .city-card span { position:absolute; bottom:0; right:0; left:0; background:linear-gradient(transparent, rgba(0,0,0,0.85)); color:#fff; font-size:11px; font-weight:bold; padding:12px 8px 4px; }
   .card { background:rgba(255,255,255,0.97); border-radius:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.1); cursor:pointer; border:1px solid #eee; overflow:hidden; display:flex; align-items:center; }
   .card-thumb { width:88px; height:88px; object-fit:cover; flex-shrink:0; }
   .card-body { padding:10px; flex:1; }
@@ -69,6 +65,7 @@
   .progress-bar { width:100%; height:10px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:8px 0; }
   .progress-fill { height:100%; width:45%; background:#0F6B4F; }
   .stars { font-size:18px; cursor:pointer; letter-spacing:2px; }
+  .empty-state { text-align:center; padding:26px 12px; }
 </style>
 </head>
 <body>
@@ -122,7 +119,7 @@
     b.driverPhone='0551234567';
     b.plate='أ ب ج 1234';
     db.unshift(b); saveDB(db);
-    addNotif('✅ تم تأكيد حجزك ' + b.id + ' (إشعار تلقائي)');
+    addNotif('✅ تم تأكيد حجزك ' + b.id);
     return b;
   }
   function nearestCity(lat,lng){
@@ -138,11 +135,13 @@
   let currentCity='الرياض';
   let seats=[1,2,3,4,5,6,7].map(n=>({id:n,taken:n<=3}));
   let selectedSeat=null, selectedCarType=7, passengersCount=3, lastBooking=null;
-  let walletBalance=120, points=350;
   let savedAddresses=['بيتي — حي النرجس، الرياض','العمل — طريق الملك فهد'];
   let passengerNames=['أحمد محمد'];
   let couponApplied=false;
   let ratingValue=5;
+  let searchDestination='الدمام';
+  let noResultsMode=false;
+  let rememberSaved=false;
 
   function askLocation(){
     if(!navigator.geolocation) return;
@@ -202,9 +201,17 @@
     saveDB(db); addNotif('تم إلغاء الحجز '+id+' · '+refund);
     alert('تم إلغاء الحجز. ' + refund); render();
   }
-  function rateTrip(n){ ratingValue=n; render(); }
-  function rebook(b){
-    alert('🔄 تم تجهيز نفس الرحلة في الرئيسية لإعادة الحجز');
+  function rebook(){ screen='home'; render(); }
+  function searchNow(){
+    searchDestination=document.getElementById('toCity')?.value || 'الدمام';
+    noResultsMode = (searchDestination === 'أبها' || searchDestination === 'الطائف');
+    if(noResultsMode){ rememberSaved=false; screen='noResults'; render(); }
+    else { screen='search'; render(); }
+  }
+  function saveRemember(){
+    rememberSaved=true;
+    addNotif('🔔 تم حفظ طلب التنبيه: ' + currentCity + ' → ' + searchDestination);
+    alert('✅ تم تفعيل "ذكرني" — سيصلك إشعار بصوت منبه فور توفر رحلة على هذا المسار');
     screen='home'; render();
   }
 
@@ -212,7 +219,7 @@
     const wrap=document.getElementById('wrap'), c=document.getElementById('mainContent');
     wrap.style.backgroundImage=`url('${IMG.riyadh}')`;
     document.getElementById('notifCount').innerText = getNotifs().filter(n=>!n.read).length;
-    const titles={phone:'تسجيل الدخول (OTP)',otp:'رمز التحقق',register:'بيانات الراكب',home:'الرئيسية',search:'ركاب مشترك',details:'تفاصيل الرحلة',terms:'الشروط والأحكام',pay:'الدفع',confirm:'تأكيد الحجز',fullCar:'كامل السيارة',family:'حجز عوائل',parcelReq:'إرسال طرد',parcelPay:'دفع الطرد',parcelTrack:'تتبع الطرد',myTrips:'رحلاتي',invoices:'فواتيري',remember:'ذكرني',account:'حسابي',rate:'تقييم وبخاشيش',tracking:'تتبع مباشر',emergency:'الطوارئ',notifications:'الإشعارات',wallet:'المحفظة',addresses:'العناوين المحفوظة',support:'الدعم والأسئلة الشائعة',privacy:'سياسة الخصوصية (PDPL)',tripDetails:'تفاصيل الرحلة',parcelSteps:'مراحل الشحنة',review:'مراجعة الحجز'};
+    const titles={phone:'تسجيل الدخول (OTP)',otp:'رمز التحقق',register:'بيانات الراكب',home:'الرئيسية',search:'نتائج الرحلات',noResults:'لا توجد رحلات',details:'تفاصيل الرحلة',terms:'الشروط والأحكام',pay:'الدفع',confirm:'تأكيد الحجز',fullCar:'كامل السيارة',family:'حجز عوائل',parcelReq:'إرسال طرد',parcelPay:'دفع الطرد',parcelTrack:'تتبع الطرد',myTrips:'رحلاتي',invoices:'فواتيري',account:'حسابي',rate:'تقييم وبخاشيش',tracking:'تتبع مباشر',emergency:'الطوارئ',notifications:'الإشعارات',addresses:'العناوين المحفوظة',support:'الدعم والأسئلة الشائعة',privacy:'سياسة الخصوصية (PDPL)',tripDetails:'تفاصيل الرحلة',parcelSteps:'مراحل الشحنة',review:'مراجعة الحجز'};
     document.getElementById('screenTitle').innerText=titles[screen]||'العميل';
     ['home','trips','inv','acc'].forEach(k=>document.getElementById('nav-'+k).classList.remove('active'));
     if(screen==='home') document.getElementById('nav-home').classList.add('active');
@@ -220,7 +227,7 @@
     if(screen==='invoices') document.getElementById('nav-inv').classList.add('active');
     if(screen==='account') document.getElementById('nav-acc').classList.add('active');
 
-    // 0. دخول
+    // 0. OTP والتسجيل
     if(screen==='phone'){
       c.innerHTML=`
         <div class="hero-full"><img src="${IMG.kingdom}"><div class="hero-text"><h2>مرحباً بك في المملكة 🇸🇦</h2><p>أدخل رقم جوالك لإرسال رمز التحقق</p></div></div>
@@ -255,7 +262,7 @@
         </div>`;
     }
 
-    // 1. الرئيسية
+    // 1. الرئيسية (بدون مربعات المدن وبدون المحفظة وبدون ذكرني الثابت)
     else if(screen==='home'){
       const db=getDB();
       const activeTrip = db.find(b=>!b.status.includes('ملغي') && !b.status.includes('تم'));
@@ -269,27 +276,14 @@
           <button class="btn" onclick="screen='tracking'; render();">📍 تتبع الرحلة الآن</button>
         </div>` : ''}
 
-        <div class="plain-card" style="display:flex;justify-content:space-between;align-items:center;">
-          <div><b>💰 المحفظة: ${walletBalance} ريال</b><p style="font-size:11px;color:#666;">🏆 نقاط الولاء: ${points}</p></div>
-          <button class="btn btn-sec" style="width:auto;padding:7px 11px;margin:0;" onclick="screen='wallet'; render();">شحن</button>
-        </div>
-
         <div class="plain-card">
-          <h4 style="margin-bottom:6px;">🔍 بحث سريع</h4>
-          <div class="row" style="gap:5px;">
-            <select class="input" style="margin:0;">${CITIES.map(x=>`<option ${x===currentCity?'selected':''}>${x}</option>`).join('')}</select>
-            <select class="input" style="margin:0;"><option>الدمام</option><option>جدة</option><option>القصيم</option></select>
-          </div>
-          <input class="input" type="date" style="margin-top:6px;">
-          <button class="btn" onclick="screen='search'; render();">ابحث عن رحلة</button>
-        </div>
-
-        <div class="cities-row">
-          <div class="city-card"><img src="${IMG.riyadh}"><span>الرياض</span></div>
-          <div class="city-card"><img src="${IMG.jeddah}"><span>جدة</span></div>
-          <div class="city-card"><img src="${IMG.alula}"><span>العلا</span></div>
-          <div class="city-card"><img src="${IMG.abha}"><span>أبها</span></div>
-          <div class="city-card"><img src="${IMG.desert}"><span>الدرعية</span></div>
+          <h4 style="margin-bottom:6px;">🔍 ابحث عن رحلة</h4>
+          <label>من:</label>
+          <select class="input" id="fromCity">${CITIES.map(x=>`<option ${x===currentCity?'selected':''}>${x}</option>`).join('')}</select>
+          <label>إلى:</label>
+          <select class="input" id="toCity"><option>الدمام</option><option>جدة</option><option>القصيم</option><option>أبها</option><option>الطائف</option></select>
+          <label>التاريخ:</label><input class="input" type="date">
+          <button class="btn" onclick="currentCity=document.getElementById('fromCity').value; searchNow();">🔍 ابحث</button>
         </div>
 
         <div class="card" onclick="screen='search'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>${seats.filter(s=>!s.taken).length} مقاعد متبقية</p></div></div>
@@ -297,20 +291,30 @@
         <div class="card" onclick="screen='family'; render();"><img class="card-thumb" src="${IMG.family}"><div class="card-body"><h3>👨‍👩‍👧 حجز عوائل</h3><p>سيارة عائلية خاصة</p></div></div>
         <div class="card" onclick="screen='parcelReq'; render();"><img class="card-thumb" src="${IMG.parcel}"><div class="card-body"><h3>📦 إرسال طرد</h3><p>من محطة لمحطة + كود تسليم</p></div></div>
         <button class="btn btn-sec" onclick="screen='addresses'; render();">📍 العناوين المحفوظة</button>
-        <button class="btn btn-sec" onclick="screen='remember'; render();">🔔 ذكرني عند توفر رحلات</button>
         <button class="btn btn-sec" onclick="screen='support'; render();">💬 الدعم والأسئلة الشائعة</button>`;
     }
 
-    // 2. ركاب مشترك (بحث + تفاصيل)
+    // 2. شاشة عدم توفر رحلات + خيار ذكرني
+    else if(screen==='noResults'){
+      c.innerHTML=`
+        <div class="plain-card empty-state">
+          <div style="font-size:56px;">😕</div>
+          <h3 style="margin:8px 0;">لا توجد رحلات متاحة حالياً</h3>
+          <p>المسار: ${currentCity} → ${searchDestination}</p>
+          <p style="font-size:12px;color:#666;margin-top:4px;">لم نجد رحلات مطابقة في التاريخ المحدد.</p>
+          ${rememberSaved ? '<div class="success-box" style="margin-top:10px;">✅ تم تفعيل التنبيه! سيصلك إشعار عند توفر رحلة</div>' : ''}
+          <button class="btn" onclick="saveRemember()">🔔 ذكرني عند توفر رحلات</button>
+          <button class="btn btn-sec" onclick="screen='home'; render();">تجربة تاريخ/مسار آخر</button>
+        </div>`;
+    }
+
+    // 3. نتائج الرحلات
     else if(screen==='search'){
       const free=seats.filter(s=>!s.taken).length;
       c.innerHTML=`
         <img class="banner-full" src="${IMG.road}">
         <div class="plain-card">
-          <label>من:</label>
-          <select class="input" onchange="currentCity=this.value">${CITIES.map(x=>`<option ${x===currentCity?'selected':''}>${x}</option>`).join('')}</select>
-          <label>إلى:</label><input class="input" value="الدمام">
-          <label>التاريخ:</label><input class="input" type="date">
+          <p>📍 ${currentCity} → ${searchDestination}</p>
           <div class="row" style="margin-bottom:8px;">
             <span class="chip active">الكل</span>
             <span class="chip">4</span>
@@ -325,11 +329,9 @@
     else if(screen==='tripDetails'){
       c.innerHTML=`
         <img class="banner-full" src="${IMG.road}">
-        <div class="gallery">
-          <img src="${IMG.road}"><img src="${IMG.car}"><img src="${IMG.desert}"><img src="${IMG.riyadh}">
-        </div>
+        <div class="gallery"><img src="${IMG.road}"><img src="${IMG.car}"><img src="${IMG.desert}"><img src="${IMG.riyadh}"></div>
         <div class="plain-card">
-          <h3>08:00 → 12:30 · ${currentCity} → الدمام</h3>
+          <h3>08:00 → 12:30 · ${currentCity} → ${searchDestination}</h3>
           <p>🕒 المدة: 4 س 30 د · 📏 400 كم</p>
           <p>📍 محطة قطار ${currentCity} — بوابة 3</p>
           <p>⏰ التواجد قبل 15 دقيقة</p>
@@ -338,13 +340,11 @@
           <p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن · 🧳 حقيبتان/راكب</p>
           <p>👤 الكابتن: محمد العتيبي ⭐4.8 (120 رحلة · 3 سنوات خبرة)</p>
           <p style="font-size:11.5px;color:#666;">📌 إلغاء مجاني قبل 3 ساعات من المغادرة</p>
-
           <div class="timeline">
             <div>📍 08:00 المغادرة: محطة قطار ${currentCity}</div>
             <div>⏸️ 10:00 توقف استراحة 15 دقيقة</div>
-            <div>📍 12:30 الوصول: محطة الدمام</div>
+            <div>📍 12:30 الوصول: محطة ${searchDestination}</div>
           </div>
-
           <h4 style="margin-top:8px;">⭐ تقييمات الركاب السابقين</h4>
           <p style="font-size:11.5px;">"رحلة مريحة والسائق محترم" — سعد ⭐⭐⭐⭐⭐</p>
           <p style="font-size:11.5px;">"التزم بالموعد والسيارة نظيفة" — نورة ⭐⭐⭐⭐⭐</p>
@@ -363,12 +363,11 @@
         </div>`;
     }
 
-    // مراجعة الحجز
     else if(screen==='review'){
       c.innerHTML=`
         <div class="plain-card">
           <h3>📋 مراجعة الحجز قبل الدفع</h3>
-          <p>المسار: ${currentCity} → الدمام</p>
+          <p>المسار: ${currentCity} → ${searchDestination}</p>
           <p>التاريخ: غداً 08:00</p>
           <p>نقطة التجمع: محطة قطار ${currentCity}</p>
           <p>المقعد: ${selectedSeat} · سيارة 7 ركاب</p>
@@ -382,9 +381,8 @@
         </div>`;
     }
 
-    // الدفع مع بطاقة + كوبون
     else if(screen==='pay'){
-      const methods=['مدى','Apple Pay','STC Pay','بطاقة ائتمانية','رصيد المحفظة ('+walletBalance+' ر.س)'];
+      const methods=['مدى','Apple Pay','STC Pay','بطاقة ائتمانية'];
       c.innerHTML=`
         <div class="plain-card">
           <h4>اختر طريقة الدفع:</h4>
@@ -424,10 +422,9 @@
         <button class="btn btn-sec" onclick="screen='parcelSteps'; render();">📦 مراحل الرحلة</button>
         <button class="btn btn-sec" onclick="screen='rate'; render();">⭐ تقييم + بخاشيش</button>
         <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
-      points += 50;
     }
 
-    // 3. التتبع المتقدم
+    // التتبع
     else if(screen==='tracking'){
       c.innerHTML=`
         <h3>📍 تتبع الرحلة مباشرة</h3>
@@ -451,7 +448,7 @@
           </div>
           <hr style="margin:7px 0;">
           <p style="font-size:11.5px;">⭐ قيّم الكابتن الآن:</p>
-          <div class="stars" onclick="ratingValue=5; render();">⭐⭐⭐⭐⭐</div>
+          <div class="stars">⭐⭐⭐⭐⭐</div>
           <button class="btn btn-danger" onclick="screen='myTrips'; render();">إلغاء الرحلة</button>
         </div>`;
     }
@@ -465,7 +462,7 @@
         </div>`;
     }
 
-    // 4. كامل السيارة / عوائل
+    // كامل السيارة / عوائل
     else if(screen==='fullCar' || screen==='family'){
       const isF=screen==='family';
       const price=selectedCarType===4?380:selectedCarType===7?520:650;
@@ -499,7 +496,7 @@
         </div>`;
     }
 
-    // 5. طرد
+    // طرد
     else if(screen==='parcelReq'){
       c.innerHTML=`
         <img class="banner-full" src="${IMG.parcel}">
@@ -561,7 +558,7 @@
         <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
     }
 
-    // 6. رحلاتي
+    // رحلاتي
     else if(screen==='myTrips'){
       const db=getDB();
       c.innerHTML=`
@@ -583,7 +580,7 @@
         </div>`;
     }
 
-    // 7. الفواتير الكاملة
+    // الفواتير
     else if(screen==='invoices'){
       const db=getDB();
       c.innerHTML=`
@@ -604,24 +601,12 @@
         </div>`;
     }
 
-    // 8. ذكرني
-    else if(screen==='remember'){
-      c.innerHTML=`
-        <div class="plain-card">
-          <h3>🔔 ذكرني عند توفر رحلات</h3>
-          <label>المسار:</label><input class="input" value="الرياض → الدمام">
-          <label>التاريخ:</label><input class="input" type="date">
-          <label>وقت التنبيه المفضل:</label><select class="input"><option>أي وقت</option><option>صباحاً</option><option>مساءً</option></select>
-          <button class="btn" onclick="alert('سيصلك إشعار بصوت منبه عند توفر رحلة'); screen='home'; render();">تفعيل التنبيه</button>
-        </div>`;
-    }
-
-    // 9. تقييم
+    // تقييم
     else if(screen==='rate'){
       c.innerHTML=`
         <div class="plain-card" style="text-align:center;">
           <h3>⭐ كيف كانت الرحلة؟</h3>
-          <div class="stars" style="font-size:32px;" onclick="ratingValue=5; render();">⭐⭐⭐⭐⭐</div>
+          <div class="stars" style="font-size:32px;">⭐⭐⭐⭐⭐</div>
           <p>🙏 شكراً لسائقك — هل تريد إضافة بخاشيش؟</p>
           <div style="display:flex;gap:8px;justify-content:center;margin:10px 0;">
             <button class="chip" onclick="alert('تمت إضافة 5 ريال بخاشيش')">5</button>
@@ -633,7 +618,7 @@
         </div>`;
     }
 
-    // 10. حسابي
+    // حسابي (بدون محفظة ونقاط)
     else if(screen==='account'){
       c.innerHTML=`
         <div class="plain-card">
@@ -643,9 +628,7 @@
           <p>الهوية: ${user.id||'1234567890'}</p>
           <p>الجنسية: ${user.nationality||'سعودي'}</p>
           <p>✅ موثق عبر أبشر</p>
-          <p>💰 المحفظة: ${walletBalance} ريال · 🏆 النقاط: ${points}</p>
           <hr style="margin:10px 0;">
-          <button class="btn btn-sec" onclick="screen='wallet'; render();">💰 المحفظة وكوبونات الخصم</button>
           <button class="btn btn-sec" onclick="screen='addresses'; render();">📍 العناوين المحفوظة</button>
           <button class="btn btn-sec" onclick="screen='support'; render();">💬 الدعم والأسئلة الشائعة</button>
           <button class="btn btn-sec" onclick="screen='privacy'; render();">🔒 سياسة الخصوصية (PDPL)</button>
@@ -654,26 +637,7 @@
         </div>`;
     }
 
-    // 11. المحفظة مع سجل
-    else if(screen==='wallet'){
-      c.innerHTML=`
-        <div class="plain-card" style="text-align:center;">
-          <h3>💰 المحفظة</h3>
-          <h1 style="color:#0F6B4F;">${walletBalance} ريال</h1>
-          <p>🏆 نقاط الولاء: ${points} (100 نقطة = 10 ريال خصم)</p>
-          <button class="btn" onclick="walletBalance+=100; render(); alert('تم شحن 100 ريال تجريبي')">شحن 100 ريال</button>
-          <button class="btn btn-sec" onclick="points-=100; walletBalance+=10; render(); alert('تم استبدال 100 نقطة بـ 10 ريال')">استبدال 100 نقطة بـ 10 ريال</button>
-        </div>
-        <div class="plain-card">
-          <h4>📋 سجل العمليات</h4>
-          <p>+100 شحن رصيد · 15 ديسمبر</p>
-          <p>-150 حجز رحلة · 12 ديسمبر</p>
-          <p>+20 استرداد إلغاء · 10 ديسمبر</p>
-        </div>
-        <button class="btn btn-sec" onclick="screen='account'; render();">رجوع</button>`;
-    }
-
-    // 12. العناوين
+    // العناوين
     else if(screen==='addresses'){
       c.innerHTML=`
         <div class="plain-card">
@@ -688,10 +652,10 @@
           <input class="input" id="newAddr" placeholder="عنوان جديد (مثال: فندق هيلتون — جدة)">
           <button class="btn" onclick="const v=document.getElementById('newAddr').value; if(v){savedAddresses.push(v); render();}">إضافة عنوان</button>
         </div>
-        <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
+        <button class="btn btn-sec" onclick="screen='account'; render();">رجوع</button>`;
     }
 
-    // 13. الدعم
+    // الدعم
     else if(screen==='support'){
       c.innerHTML=`
         <div class="plain-card">
@@ -707,7 +671,7 @@
         <button class="btn btn-sec" onclick="screen='account'; render();">رجوع</button>`;
     }
 
-    // 14. الخصوصية
+    // الخصوصية
     else if(screen==='privacy'){
       c.innerHTML=`
         <div class="plain-card">
@@ -722,13 +686,13 @@
         <button class="btn btn-sec" onclick="screen='account'; render();">رجوع</button>`;
     }
 
-    // 15. الإشعارات
+    // الإشعارات
     else if(screen==='notifications'){
       const n=getNotifs();
       c.innerHTML=`
         <div class="plain-card">
           <div class="row"><h3>🔔 الإشعارات</h3><button class="btn btn-sec" style="width:auto;padding:5px 9px;margin:0;" onclick="localStorage.setItem('client_notifs','[]'); render();">مسح الكل</button></div>
-          ${n.length===0?'<p>لا توجد إشعارات.</p>':n.map((x,i)=>`<div style="border-top:1px solid #eee;padding:8px 0;"><b>${x.txt}</b><p style="font-size:11px;color:#888;">${x.time}</p></div>`).join('')}
+          ${n.length===0?'<p>لا توجد إشعارات.</p>':n.map((x)=>`<div style="border-top:1px solid #eee;padding:8px 0;"><b>${x.txt}</b><p style="font-size:11px;color:#888;">${x.time}</p></div>`).join('')}
         </div>
         <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
     }
@@ -753,7 +717,7 @@
     const total = (subtotal + vat).toFixed(2);
     lastBooking = pushBooking({
       type:'ركاب مشترك', clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
-      from:currentCity, to:'الدمام', pickup:'محطة قطار '+currentCity+' — بوابة 3',
+      from:currentCity, to:searchDestination, pickup:'محطة قطار '+currentCity+' — بوابة 3',
       details:'المقعد: '+selectedSeat+' · سيارة 7 ركاب' + (couponApplied?' · خصم 10%':''), price:Number(total), code:''
     });
     screen='confirm'; render();
@@ -763,7 +727,7 @@
     const names=passengerNames.join('، ');
     lastBooking = pushBooking({
       type, clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
-      from:currentCity, to:'الدمام', pickup,
+      from:currentCity, to:searchDestination, pickup,
       details:`الركاب: ${names} · العدد: ${passengersCount} · نوع السيارة: ${selectedCarType}`, price, code:''
     });
     screen='confirm'; render();
