@@ -35,11 +35,11 @@
   .chip.active { background:#0F6B4F; color:#fff; border-color:#0F6B4F; }
   .chip.disabled { background:#eee; color:#aaa; cursor:not-allowed; }
 
-  /* مخطط السيارة الواقعي */
-  .car-layout { background:#f0f4f2; border:2px solid #cfd8d4; border-radius:20px 20px 12px 12px; padding:14px 10px; margin:12px 0; position:relative; }
+  /* مخطط السيارة */
+  .car-layout { background:#f0f4f2; border:2px solid #cfd8d4; border-radius:22px 22px 14px 14px; padding:14px 10px; margin:12px 0; position:relative; }
   .car-front { text-align:center; font-size:11px; color:#666; margin-bottom:8px; font-weight:bold; }
-  .car-row { display:flex; justify-content:center; gap:8px; margin-bottom:10px; }
-  .car-seat { width:44px; height:44px; border-radius:12px 12px 6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:13px; border:2px solid #ccc; cursor:pointer; background:#fff; position:relative; transition:0.15s; }
+  .car-row { display:flex; justify-content:center; gap:10px; margin-bottom:10px; }
+  .car-seat { width:46px; height:46px; border-radius:14px 14px 6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:bold; font-size:13px; border:2px solid #ccc; cursor:pointer; background:#fff; position:relative; transition:0.15s; }
   .car-seat.free { background:#E8F5E9; color:#2E7D32; border-color:#81C784; }
   .car-seat.taken { background:#FFEBEE; color:#D32F2F; border-color:#E57373; cursor:not-allowed; }
   .car-seat.selected { background:#0F6B4F; color:#fff; border-color:#0F6B4F; transform:scale(1.08); box-shadow:0 3px 8px rgba(15,107,79,0.4); }
@@ -152,8 +152,8 @@
   let selectedSeat=null, selectedCarType=7, passengersCount=3, lastBooking=null;
   let savedAddresses=['بيتي — حي النرجس، الرياض','العمل — طريق الملك فهد'];
   let passengerNames=['أحمد محمد'];
-  let passengerAges=['34'];
   let passengerRelations=['الأب'];
+  let passengerIds=['1234567890'];
   let specialRequests={childSeat:false, englishDriver:false};
   let couponApplied=false;
   let searchDestination='الدمام';
@@ -163,6 +163,8 @@
   let otp3D='';
   let show3D=false;
   let filter='الكل';
+
+  function priceFor(type){ return type===3 ? 300 : type===7 ? 520 : 650; }
 
   function askLocation(){
     if(!navigator.geolocation) return;
@@ -315,7 +317,7 @@
           <button class="btn" onclick="screen='tracking'; render();">📍 تتبع الرحلة الآن</button>
         </div>` : ''}
         <div class="card" onclick="screen='search'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>${seats.filter(s=>!s.taken).length} مقاعد متبقية · اختر الوجهة داخل البحث</p></div></div>
-        <div class="card" onclick="screen='fullCar'; render();"><img class="card-thumb" src="${IMG.car}"><div class="card-body"><h3>🚗 كامل السيارة (أفراد)</h3><p>4 / 7 / 9 ركاب + مخطط واقعي</p></div></div>
+        <div class="card" onclick="screen='fullCar'; render();"><img class="card-thumb" src="${IMG.car}"><div class="card-body"><h3>🚗 كامل السيارة (أفراد)</h3><p>3 / 7 / 9 مقاعد + مخطط سيارة واقعي</p></div></div>
         <div class="card" onclick="screen='family'; render();"><img class="card-thumb" src="${IMG.family}"><div class="card-body"><h3>👨‍👩‍👧 حجز عوائل</h3><p>سيارة عائلية خاصة + كرسي أطفال</p></div></div>
         <div class="card" onclick="screen='parcelReq'; render();"><img class="card-thumb" src="${IMG.parcel}"><div class="card-body"><h3>📦 إرسال طرد</h3><p>من محطة لمحطة + كود تسليم</p></div></div>
         <button class="btn btn-sec" onclick="screen='addresses'; render();">📍 العناوين المحفوظة</button>
@@ -355,11 +357,11 @@
           </div>
           <div class="row" style="margin-bottom:8px;">
             <span class="chip active">الكل</span>
-            <span class="chip">4</span>
+            <span class="chip">3</span>
             <span class="chip">7</span>
             <span class="chip">9</span>
           </div>
-          <div class="card" onclick="screen='tripDetails'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚙 سيارة 7 ركاب — محمد ⭐4.8</h3><p>✅ جاهزة · 🪪 أ ب ج 1234</p><p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن</p><div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:6px 12px;margin:0;">احجز</span></div></div></div>
+          <div class="card" onclick="screen='tripDetails'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚙 سيارة 7 مقاعد — محمد ⭐4.8</h3><p>✅ جاهزة · 🪪 أ ب ج 1234</p><p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن</p><div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:6px 12px;margin:0;">احجز</span></div></div></div>
           <p style="font-size:11px;color:#666;text-align:center;">🟢 3 كباتن متاحون الآن · آخر مقعد!</p>
         </div>`;
     }
@@ -374,7 +376,7 @@
           <p>📍 محطة قطار ${currentCity} — بوابة 3</p>
           <p>⏰ التواجد قبل 15 دقيقة</p>
           <hr style="margin:7px 0;">
-          <p>🚙 7 ركاب — هايس أبيض · 🔢 أ ب ج 1234</p>
+          <p>🚙 7 مقاعد — هايس أبيض · 🔢 أ ب ج 1234</p>
           <p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن · 🧳 حقيبتان/راكب</p>
           <p>👤 الكابتن: محمد العتيبي ⭐4.8 (120 رحلة · 3 سنوات خبرة)</p>
           <p style="font-size:11.5px;color:#666;">📌 إلغاء مجاني قبل 3 ساعات من المغادرة</p>
@@ -416,7 +418,7 @@
           <p>المسار: ${currentCity} → ${searchDestination}</p>
           <p>التاريخ: غداً 08:00</p>
           <p>نقطة التجمع: محطة قطار ${currentCity}</p>
-          <p>المقعد: ${selectedSeat} · سيارة 7 ركاب</p>
+          <p>المقعد: ${selectedSeat} · سيارة 7 مقاعد</p>
           <p>المزايا: تكييف · واي فاي · شاحن</p>
           <hr style="margin:7px 0;">
           <div class="price-row"><span>السعر الأساسي:</span><span>150.00 ر.س</span></div>
@@ -480,7 +482,7 @@
         <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
     }
 
-    // 5. التتبع المتقدم
+    // 5. التتبع
     else if(screen==='tracking'){
       c.innerHTML=`
         <h3>📍 تتبع الرحلة مباشرة</h3>
@@ -498,7 +500,7 @@
             <div>🚦 انطلاق الرحلة</div>
           </div>
           <p>👤 محمد العتيبي ⭐4.8 · 📱 0551234567</p>
-          <p>🚙 7 ركاب · أ ب ج 1234</p>
+          <p>🚙 7 مقاعد · أ ب ج 1234</p>
           <div class="row">
             <button class="btn btn-sec" onclick="alert('📞 جاري الاتصال...')">اتصال</button>
             <button class="btn btn-sec" onclick="screen='chat'; render();">💬 شات</button>
@@ -537,10 +539,10 @@
         </div>`;
     }
 
-    // 6. كامل السيارة / عوائل (مع مخطط كراسي واقعي حسب النوع 4/7/9)
+    // 6. كامل السيارة / عوائل (3 / 7 / 9 + بيانات كاملة للركاب)
     else if(screen==='fullCar' || screen==='family'){
       const isF=screen==='family';
-      const price=selectedCarType===4?380:selectedCarType===7?520:650;
+      const price=priceFor(selectedCarType) + (specialRequests.childSeat?20:0);
       c.innerHTML=`
         <img class="banner-full" src="${isF?IMG.family:IMG.car}">
         <div class="plain-card">
@@ -552,38 +554,45 @@
           </select>
           <input class="input" id="pickupCustom" value="${isF?'فندق موفنبيك — '+currentCity:'بيتي — '+currentCity}" placeholder="أو اكتب عنواناً مخصصاً">
           <label>ملاحظة للكابتن:</label><input class="input" placeholder="البوابة الخلفية...">
-          <label>أسماء الركاب / العائلة (مع العمر والصلة):</label>
+
+          <label style="margin-top:8px;">بيانات الأشخاص المضافين (الاسم · صلة القرابة · رقم الهوية):</label>
           <div id="namesList">
             ${passengerNames.map((n,i)=>`
-              <div class="plain-card" style="margin-bottom:5px;">
-                <input class="input" value="${n}" onchange="passengerNames[${i}]=this.value" placeholder="الاسم">
-                <div class="row">
-                  <input class="input" value="${passengerAges[i]||''}" placeholder="العمر" style="margin:0;flex:1;" onchange="passengerAges[${i}]=this.value">
-                  <input class="input" value="${passengerRelations[i]||''}" placeholder="الصلة" style="margin:0;flex:1;" onchange="passengerRelations[${i}]=this.value">
-                  <button class="btn btn-danger" style="width:auto;padding:5px 9px;margin:0;" onclick="passengerNames.splice(${i},1); passengerAges.splice(${i},1); passengerRelations.splice(${i},1); render();">×</button>
+              <div class="plain-card" style="margin-bottom:6px;background:#fafafa;">
+                <label style="font-size:11px;">👤 الراكب ${i+1}:</label>
+                <input class="input" value="${n}" placeholder="الاسم الكامل" onchange="passengerNames[${i}]=this.value">
+                <div class="row" style="gap:6px;">
+                  <div style="flex:1;">
+                    <input class="input" value="${passengerRelations[i]||''}" placeholder="صلة القرابة (أب/ابن/زوجة...)" onchange="passengerRelations[${i}]=this.value">
+                  </div>
+                  <div style="flex:1;">
+                    <input class="input" value="${passengerIds[i]||''}" maxlength="10" placeholder="رقم الهوية (10 أرقام)" onchange="passengerIds[${i}]=this.value">
+                  </div>
                 </div>
+                <button class="btn btn-danger" style="padding:6px;" onclick="passengerNames.splice(${i},1); passengerRelations.splice(${i},1); passengerIds.splice(${i},1); render();">حذف الراكب</button>
               </div>
             `).join('')}
           </div>
-          <button class="btn btn-sec" onclick="passengerNames.push('راكب جديد'); passengerAges.push(''); passengerRelations.push(''); render();">+ إضافة راكب</button>
+          <button class="btn btn-sec" onclick="passengerNames.push(''); passengerRelations.push(''); passengerIds.push(''); render();">+ إضافة راكب</button>
+
           <label style="margin-top:8px;">عدد الركاب:</label>
           <input class="input" type="number" min="1" max="9" value="${passengersCount}" onchange="passengersCount=Number(this.value); render();">
           <label>طلبات خاصة:</label>
-          <label><input type="checkbox" ${specialRequests.childSeat?'checked':''} onchange="specialRequests.childSeat=this.checked"> 🧒 كرسي أطفال (+20 ريال)</label>
-          <label><input type="checkbox" ${specialRequests.englishDriver?'checked':''} onchange="specialRequests.englishDriver=this.checked"> 🌐 سائق يتحدث الإنجليزية</label>
+          <label><input type="checkbox" ${specialRequests.childSeat?'checked':''} onchange="specialRequests.childSeat=this.checked; render();"> 🧒 كرسي أطفال (+20 ريال)</label>
+          <label><input type="checkbox" ${specialRequests.englishDriver?'checked':''} onchange="specialRequests.englishDriver=this.checked; render();"> 🌐 سائق يتحدث الإنجليزية</label>
 
           <label style="margin-top:8px;">اختر نوع السيارة (يتغير شكل الكراسي):</label>
           <div style="display:flex;gap:8px;margin:8px 0 12px;">
-            <span class="chip ${passengersCount>4?'disabled':(selectedCarType===4?'active':'')}" onclick="${passengersCount>4?'':'selectedCarType=4; render();'}">4 ركاب</span>
-            <span class="chip ${passengersCount>7?'disabled':(selectedCarType===7?'active':'')}" onclick="${passengersCount>7?'':'selectedCarType=7; render();'}">7 ركاب</span>
-            <span class="chip ${selectedCarType===9?'active':''}" onclick="selectedCarType=9; render();">9 ركاب</span>
+            <span class="chip ${passengersCount>3?'disabled':(selectedCarType===3?'active':'')}" onclick="${passengersCount>3?'':'selectedCarType=3; render();'}">3 مقاعد</span>
+            <span class="chip ${passengersCount>7?'disabled':(selectedCarType===7?'active':'')}" onclick="${passengersCount>7?'':'selectedCarType=7; render();'}">7 مقاعد</span>
+            <span class="chip ${selectedCarType===9?'active':''}" onclick="selectedCarType=9; render();">9 مقاعد</span>
           </div>
 
           <div class="car-layout" id="carPreview"></div>
 
-          <div class="price-row"><span>السعر الكامل:</span><b>${price + (specialRequests.childSeat?20:0)} ريال</b></div>
+          <div class="price-row"><span>السعر الكامل:</span><b>${price} ريال</b></div>
           <label style="margin-top:8px;"><input type="checkbox" onchange="document.getElementById('fBtn').disabled=!this.checked"> أوافق على الشروط</label>
-          <button class="btn" id="fBtn" disabled onclick="finishFullCar('${isF?'حجز عوائل':'كامل السيارة'}', ${price + (specialRequests.childSeat?20:0)})">تأكيد الحجز (${price + (specialRequests.childSeat?20:0)} ريال)</button>
+          <button class="btn" id="fBtn" disabled onclick="finishFullCar('${isF?'حجز عوائل':'كامل السيارة'}', ${price})">تأكيد الحجز (${price} ريال)</button>
         </div>`;
       drawCarPreview();
     }
@@ -834,13 +843,10 @@
     }
   }
 
-  // ===== مخطط كراسي السيارة حسب النوع (4 / 7 / 9) =====
+  // ===== مخطط كراسي ركاب مشترك (7 مقاعد) =====
   function drawSeats(){
     const m=document.getElementById('seatMap'); if(!m) return;
-    // نعرض مخطط سيارة 7 ركاب (لرحلة ركاب مشترك)
     let seatCounter = 0;
-    const totalPassengerSeats = 7;
-    // توزيع: صف أول 2 + صف ثاني 3 + صف ثالث 2
     const rowsLayout = [2, 3, 2];
 
     let html = `<div class="car-layout">
@@ -863,7 +869,7 @@
       <span><span class="dot" style="background:#FFEBEE;border:1px solid #E57373;"></span>محجوز</span>
       <span><span class="dot" style="background:#0F6B4F;"></span>محدد</span>
     </div>
-    <div style="text-align:center;font-size:11px;color:#666;margin-top:6px;">المقاعد المتاحة: ${seats.filter(s=>!s.taken).length} من أصل ${totalPassengerSeats}</div>
+    <div style="text-align:center;font-size:11px;color:#666;margin-top:6px;">المقاعد المتاحة: ${seats.filter(s=>!s.taken).length} من أصل 7</div>
     </div>`;
 
     m.innerHTML = html;
@@ -876,16 +882,16 @@
     drawSeats();
   }
 
-  // ===== مخطط كراسي السيارة للكامل/العوائل حسب 4 / 7 / 9 =====
+  // ===== مخطط كراسي السيارة للكامل/العوائل حسب 3 / 7 / 9 =====
   function drawCarPreview(){
     const el = document.getElementById('carPreview'); if(!el) return;
     let rowsLayout = [];
-    if(selectedCarType===4) rowsLayout = [2,2];
+    if(selectedCarType===3) rowsLayout = [3];
     else if(selectedCarType===7) rowsLayout = [2,3,2];
-    else rowsLayout = [2,2,3,2]; // 9 ركاب
+    else rowsLayout = [2,2,3,2]; // 9 مقاعد
 
     let seatCounter=0;
-    let html = `<div class="car-front">🚗 مقدمة السيارة (${selectedCarType} ركاب + السائق)</div>
+    let html = `<div class="car-front">🚗 مقدمة السيارة (${selectedCarType} مقاعد + السائق)</div>
       <div class="car-row"><div class="car-seat driver">🚗<small>السائق</small></div></div>`;
     rowsLayout.forEach(rc=>{
       html += `<div class="car-row">`;
@@ -912,17 +918,17 @@
     lastBooking = pushBooking({
       type:'ركاب مشترك', clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
       from:currentCity, to:searchDestination, pickup:'محطة قطار '+currentCity+' — بوابة 3',
-      details:'المقعد: '+selectedSeat+' · سيارة 7 ركاب' + (couponApplied?' · خصم 10%':''), price:Number(total), code:''
+      details:'المقعد: '+selectedSeat+' · سيارة 7 مقاعد' + (couponApplied?' · خصم 10%':''), price:Number(total), code:''
     });
     screen='confirm'; render();
   }
   function finishFullCar(type, price){
     const pickup=document.getElementById('pickupCustom')?.value || document.getElementById('pickup')?.value || 'نقطة التجمع';
-    const names=passengerNames.join('، ');
+    const names=passengerNames.map((n,i)=>`${n||'راكب '+(i+1)} (${passengerRelations[i]||'-'} · ${passengerIds[i]||'-'})`).join(' | ');
     lastBooking = pushBooking({
       type, clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
       from:currentCity, to:searchDestination, pickup,
-      details:`الركاب: ${names} · العدد: ${passengersCount} · نوع السيارة: ${selectedCarType}`, price, code:''
+      details:`الركاب: ${names} · العدد: ${passengersCount} · نوع السيارة: ${selectedCarType} مقاعد`, price, code:''
     });
     screen='confirm'; render();
   }
