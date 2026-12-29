@@ -76,7 +76,7 @@
   .progress-bar { width:100%; height:10px; background:#e0e0e0; border-radius:8px; overflow:hidden; margin:8px 0; }
   .progress-fill { height:100%; width:45%; background:#0F6B4F; }
   .stars { font-size:18px; cursor:pointer; letter-spacing:2px; }
-  .empty-state { text-align:center; padding:26px 12px; }
+  .empty-state { text-align:center; padding:22px 10px; }
   .chat-box { background:#F5F5F5; padding:10px; border-radius:10px; max-height:200px; overflow-y:auto; margin-bottom:8px; }
   .chat-msg { padding:6px 10px; border-radius:10px; margin-bottom:6px; font-size:12px; max-width:80%; }
   .chat-driver { background:#0F6B4F; color:#fff; margin-right:auto; }
@@ -118,7 +118,7 @@
     family:"https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=90",
     parcel:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1600&q=90"
   };
-  const CITIES=['الرياض','الدمام','جدة','مكة المكرمة','القصيم','أبها','الخبر','الطائف'];
+  const CITIES=['الرياض','الدمام','جدة','مكة المكرمة','المدينة المنورة','القصيم','أبها','الخبر','الطائف','تبوك','حائل','نجران','جيزان','الجبيل','ينبع','الأحساء'];
 
   function getDB(){ return JSON.parse(localStorage.getItem('ride_bookings')||'[]'); }
   function saveDB(a){ localStorage.setItem('ride_bookings', JSON.stringify(a)); }
@@ -148,6 +148,12 @@
   let user={name:'',id:'',phone:'',dob:'',nationality:'',absharVerified:false};
   let otpCode='';
   let currentCity='الرياض';
+  let searchOrigin='الرياض';
+  let searchDestination='الدمام';
+  let carOrigin='الرياض';
+  let carDest='الدمام';
+  let pFromCity='الرياض';
+  let pToCity='الدمام';
   let seats=[1,2,3,4,5,6,7].map(n=>({id:n,taken:n<=3}));
   let selectedSeat=null, selectedCarType=7, passengersCount=3, lastBooking=null;
   let savedAddresses=['بيتي — حي النرجس، الرياض','العمل — طريق الملك فهد'];
@@ -156,7 +162,6 @@
   let passengerIds=['1234567890'];
   let specialRequests={childSeat:false, englishDriver:false};
   let couponApplied=false;
-  let searchDestination='الدمام';
   let noResultsMode=false;
   let rememberSaved=false;
   let payMethod='مدى';
@@ -169,7 +174,7 @@
   function askLocation(){
     if(!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      pos=>{ currentCity=nearestCity(pos.coords.latitude,pos.coords.longitude); render(); },
+      pos=>{ const c=nearestCity(pos.coords.latitude,pos.coords.longitude); currentCity=c; if(screen==='phone'||screen==='register'||screen==='home'){ searchOrigin=c; } render(); },
       ()=>{}
     );
   }
@@ -225,17 +230,47 @@
     alert('تم إلغاء الحجز. ' + refund); render();
   }
   function rebook(){ screen='home'; render(); }
+
+  // ==== فتح الخدمات مع مسارات ديناميكية ====
+  function openSearch(){
+    if(searchOrigin===searchDestination) searchDestination = searchOrigin==='الدمام'?'الرياض':'الدمام';
+    noResultsMode = (searchDestination==='أبها' || searchDestination==='الطائف');
+    screen='search'; render();
+  }
+  function openFullCar(){
+    carOrigin=searchOrigin;
+    carDest = searchDestination!==searchOrigin ? searchDestination : (searchOrigin==='الدمام'?'الرياض':'الدمام');
+    screen='fullCar'; render();
+  }
+  function openFamily(){
+    carOrigin=searchOrigin;
+    carDest = searchDestination!==searchOrigin ? searchDestination : (searchOrigin==='الدمام'?'الرياض':'الدمام');
+    screen='family'; render();
+  }
+  function openParcel(){
+    pFromCity=searchOrigin;
+    pToCity = searchDestination!==searchOrigin ? searchDestination : (searchOrigin==='الدمام'?'الرياض':'الدمام');
+    screen='parcelReq'; render();
+  }
+
   function searchNow(){
-    const dest = document.getElementById('toCity')?.value || 'الدمام';
-    searchDestination = dest;
-    noResultsMode = (dest === 'أبها' || dest === 'الطائف');
-    if(noResultsMode){ rememberSaved=false; screen='noResults'; render(); }
-    else { screen='search'; render(); }
+    const fEl=document.getElementById('fromCity');
+    const tEl=document.getElementById('toCity');
+    if(fEl) searchOrigin=fEl.value;
+    if(tEl) searchDestination=tEl.value;
+    if(searchOrigin===searchDestination){
+      alert('⚠️ اختر مدينة وصول مختلفة عن مدينة المغادرة');
+      searchDestination = searchOrigin==='الدمام'?'الرياض':'الدمام';
+      render(); return;
+    }
+    noResultsMode = (searchDestination==='أبها' || searchDestination==='الطائف');
+    rememberSaved=false;
+    render();
   }
   function saveRemember(){
     rememberSaved=true;
-    addNotif('🔔 تم حفظ طلب التنبيه: ' + currentCity + ' → ' + searchDestination);
-    alert('✅ تم تفعيل "ذكرني" — سيصلك إشعار بصوت منبه فور توفر رحلة على هذا المسار');
+    addNotif('🔔 تم حفظ طلب التنبيه: ' + searchOrigin + ' → ' + searchDestination);
+    alert('✅ تم تفعيل "ذكرني" — سيصلك إشعار بصوت منبه فور توفر رحلة على مسار: '+searchOrigin+' → '+searchDestination);
     screen='home'; render();
   }
   function start3DSecure(){
@@ -260,7 +295,7 @@
     const wrap=document.getElementById('wrap'), c=document.getElementById('mainContent');
     wrap.style.backgroundImage=`url('${IMG.riyadh}')`;
     document.getElementById('notifCount').innerText = getNotifs().filter(n=>!n.read).length;
-    const titles={phone:'تسجيل الدخول (OTP)',otp:'رمز التحقق',register:'بيانات الراكب',home:'الرئيسية',search:'نتائج الرحلات',noResults:'لا توجد رحلات',details:'تفاصيل الرحلة',terms:'الشروط والأحكام',pay:'الدفع',confirm:'تأكيد الحجز',fullCar:'كامل السيارة',family:'حجز عوائل',parcelReq:'إرسال طرد',parcelPay:'دفع الطرد',parcelTrack:'تتبع الطرد',myTrips:'رحلاتي',invoices:'فواتيري',account:'حسابي',rate:'تقييم وبخاشيش',tracking:'تتبع مباشر',emergency:'الطوارئ',notifications:'الإشعارات',addresses:'العناوين المحفوظة',support:'الدعم والأسئلة الشائعة',privacy:'سياسة الخصوصية (PDPL)',tripDetails:'تفاصيل الرحلة',parcelSteps:'مراحل الشحنة',review:'مراجعة الحجز',chat:'محادثة الكابتن'};
+    const titles={phone:'تسجيل الدخول (OTP)',otp:'رمز التحقق',register:'بيانات الراكب',home:'الرئيسية',search:'نتائج الرحلات',details:'تفاصيل الرحلة',terms:'الشروط والأحكام',pay:'الدفع',confirm:'تأكيد الحجز',fullCar:'كامل السيارة',family:'حجز عوائل',parcelReq:'إرسال طرد',parcelPay:'دفع الطرد',parcelTrack:'تتبع الطرد',myTrips:'رحلاتي',invoices:'فواتيري',account:'حسابي',rate:'تقييم وبخاشيش',tracking:'تتبع مباشر',emergency:'الطوارئ',notifications:'الإشعارات',addresses:'العناوين المحفوظة',support:'الدعم والأسئلة الشائعة',privacy:'سياسة الخصوصية (PDPL)',tripDetails:'تفاصيل الرحلة',parcelSteps:'مراحل الشحنة',review:'مراجعة الحجز',chat:'محادثة الكابتن'};
     document.getElementById('screenTitle').innerText=titles[screen]||'العميل';
     ['home','trips','inv','acc'].forEach(k=>document.getElementById('nav-'+k).classList.remove('active'));
     if(screen==='home') document.getElementById('nav-home').classList.add('active');
@@ -316,53 +351,57 @@
           <p style="font-size:11px;color:#666;">🚗 الكابتن: ${activeTrip.driver} · 🪪 ${activeTrip.plate}</p>
           <button class="btn" onclick="screen='tracking'; render();">📍 تتبع الرحلة الآن</button>
         </div>` : ''}
-        <div class="card" onclick="screen='search'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>${seats.filter(s=>!s.taken).length} مقاعد متبقية · اختر الوجهة داخل البحث</p></div></div>
-        <div class="card" onclick="screen='fullCar'; render();"><img class="card-thumb" src="${IMG.car}"><div class="card-body"><h3>🚗 كامل السيارة (أفراد)</h3><p>3 / 7 / 9 مقاعد + مخطط سيارة واقعي</p></div></div>
-        <div class="card" onclick="screen='family'; render();"><img class="card-thumb" src="${IMG.family}"><div class="card-body"><h3>👨‍👩‍👧 حجز عوائل</h3><p>سيارة عائلية خاصة + كرسي أطفال</p></div></div>
-        <div class="card" onclick="screen='parcelReq'; render();"><img class="card-thumb" src="${IMG.parcel}"><div class="card-body"><h3>📦 إرسال طرد</h3><p>من محطة لمحطة + كود تسليم</p></div></div>
+        <div class="card" onclick="openSearch()"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>اختر أي مدينة → أي مدينة (${seats.filter(s=>!s.taken).length} مقاعد متبقية)</p></div></div>
+        <div class="card" onclick="openFullCar()"><img class="card-thumb" src="${IMG.car}"><div class="card-body"><h3>🚗 كامل السيارة (أفراد)</h3><p>3 / 7 / 9 مقاعد · اختر من وإلى</p></div></div>
+        <div class="card" onclick="openFamily()"><img class="card-thumb" src="${IMG.family}"><div class="card-body"><h3>👨‍👩‍👧 حجز عوائل</h3><p>سيارة عائلية خاصة + كرسي أطفال</p></div></div>
+        <div class="card" onclick="openParcel()"><img class="card-thumb" src="${IMG.parcel}"><div class="card-body"><h3>📦 إرسال طرد</h3><p>من محطة لمحطة + كود تسليم</p></div></div>
         <button class="btn btn-sec" onclick="screen='addresses'; render();">📍 العناوين المحفوظة</button>
         <button class="btn btn-sec" onclick="screen='support'; render();">💬 الدعم والأسئلة الشائعة</button>`;
     }
 
-    // 2. عدم توفر رحلات + ذكرني
-    else if(screen==='noResults'){
-      c.innerHTML=`
-        <div class="plain-card empty-state">
-          <div style="font-size:56px;">😕</div>
-          <h3 style="margin:8px 0;">لا توجد رحلات متاحة حالياً</h3>
-          <p>المسار: ${currentCity} → ${searchDestination}</p>
-          <p style="font-size:12px;color:#666;margin-top:4px;">لم نجد رحلات مطابقة في التاريخ المحدد.</p>
-          ${rememberSaved ? '<div class="success-box" style="margin-top:10px;">✅ تم تفعيل التنبيه! سيصلك إشعار عند توفر رحلة</div>' : ''}
-          <button class="btn" onclick="saveRemember()">🔔 ذكرني عند توفر رحلات</button>
-          <button class="btn btn-sec" onclick="screen='home'; render();">تجربة تاريخ/مسار آخر</button>
-        </div>`;
-    }
-
-    // 3. نتائج الرحلات
+    // 2. نتائج الرحلات (مع اختيار من/إلى ديناميكي + ذكرني عند عدم التوفر)
     else if(screen==='search'){
       const free=seats.filter(s=>!s.taken).length;
       c.innerHTML=`
         <img class="banner-full" src="${IMG.road}">
         <div class="plain-card">
-          <label>إلى أين تريد السفر؟</label>
-          <div class="row" style="gap:6px;">
-            <input class="input" value="${currentCity}" disabled style="margin:0;">
-            <select class="input" id="toCity" style="margin:0;" onchange="searchNow()">
-              <option value="الدمام">الدمام</option>
-              <option value="جدة">جدة</option>
-              <option value="القصيم">القصيم</option>
-              <option value="أبها">أبها</option>
-              <option value="الطائف">الطائف</option>
-            </select>
-          </div>
-          <div class="row" style="margin-bottom:8px;">
-            <span class="chip active">الكل</span>
-            <span class="chip">3</span>
-            <span class="chip">7</span>
-            <span class="chip">9</span>
-          </div>
-          <div class="card" onclick="screen='tripDetails'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚙 سيارة 7 مقاعد — محمد ⭐4.8</h3><p>✅ جاهزة · 🪪 أ ب ج 1234</p><p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن</p><div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:6px 12px;margin:0;">احجز</span></div></div></div>
-          <p style="font-size:11px;color:#666;text-align:center;">🟢 3 كباتن متاحون الآن · آخر مقعد!</p>
+          <label>من (مدينة المغادرة):</label>
+          <select class="input" id="fromCity" onchange="searchNow()">
+            ${CITIES.map(x=>`<option ${x===searchOrigin?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <label>إلى (مدينة الوصول):</label>
+          <select class="input" id="toCity" onchange="searchNow()">
+            ${CITIES.map(x=>`<option ${x===searchDestination?'selected':''}>${x}</option>`).join('')}
+          </select>
+
+          ${noResultsMode ? `
+            <div class="empty-state">
+              <div style="font-size:52px;">😕</div>
+              <h3 style="margin:8px 0;">لا توجد رحلات متاحة حالياً</h3>
+              <p>المسار: ${searchOrigin} → ${searchDestination}</p>
+              <p style="font-size:12px;color:#666;margin-top:4px;">لم نجد رحلات مطابقة لهذا المسار حالياً.</p>
+              ${rememberSaved ? '<div class="success-box" style="margin-top:8px;">✅ تم تفعيل التنبيه! سيصلك إشعار عند توفر رحلة</div>' : ''}
+              <button class="btn" onclick="saveRemember()">🔔 ذكرني عند توفر رحلات</button>
+            </div>
+          ` : `
+            <p style="font-size:11.5px;color:#0F6B4F;font-weight:bold;margin-top:6px;">🟢 ${searchOrigin} → ${searchDestination} · 3 كباتن متاحون الآن</p>
+            <div class="row" style="margin:6px 0 8px;">
+              <span class="chip active">الكل</span>
+              <span class="chip">3</span>
+              <span class="chip">7</span>
+              <span class="chip">9</span>
+            </div>
+            <div class="card" onclick="screen='tripDetails'; render();">
+              <img class="card-thumb" src="${IMG.road}">
+              <div class="card-body">
+                <h3>🚙 سيارة 7 مقاعد — محمد ⭐4.8</h3>
+                <p>✅ جاهزة · 🪪 أ ب ج 1234</p>
+                <p>❄️ تكييف · 📶 واي فاي · 🔌 شاحن</p>
+                <div class="row"><b>150 ريال</b><span class="btn" style="width:auto;padding:6px 12px;margin:0;">احجز</span></div>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#666;text-align:center;">🟢 ${free} مقاعد متبقية · آخر مقعد!</p>
+          `}
         </div>`;
     }
 
@@ -371,9 +410,9 @@
         <img class="banner-full" src="${IMG.road}">
         <div class="gallery"><img src="${IMG.road}"><img src="${IMG.car}"><img src="${IMG.desert}"><img src="${IMG.riyadh}"></div>
         <div class="plain-card">
-          <h3>08:00 → 12:30 · ${currentCity} → ${searchDestination}</h3>
+          <h3>08:00 → 12:30 · ${searchOrigin} → ${searchDestination}</h3>
           <p>🕒 المدة: 4 س 30 د · 📏 400 كم · 🚦 حالة الطريق: مستقيم</p>
-          <p>📍 محطة قطار ${currentCity} — بوابة 3</p>
+          <p>📍 محطة قطار ${searchOrigin} — بوابة 3</p>
           <p>⏰ التواجد قبل 15 دقيقة</p>
           <hr style="margin:7px 0;">
           <p>🚙 7 مقاعد — هايس أبيض · 🔢 أ ب ج 1234</p>
@@ -381,7 +420,7 @@
           <p>👤 الكابتن: محمد العتيبي ⭐4.8 (120 رحلة · 3 سنوات خبرة)</p>
           <p style="font-size:11.5px;color:#666;">📌 إلغاء مجاني قبل 3 ساعات من المغادرة</p>
           <div class="timeline">
-            <div>📍 08:00 المغادرة: محطة قطار ${currentCity}</div>
+            <div>📍 08:00 المغادرة: محطة قطار ${searchOrigin}</div>
             <div>⏸️ 10:00 توقف استراحة 15 دقيقة</div>
             <div>📍 12:30 الوصول: محطة ${searchDestination}</div>
           </div>
@@ -415,9 +454,9 @@
       c.innerHTML=`
         <div class="plain-card">
           <h3>📋 مراجعة الحجز قبل الدفع</h3>
-          <p>المسار: ${currentCity} → ${searchDestination}</p>
+          <p>المسار: ${searchOrigin} → ${searchDestination}</p>
           <p>التاريخ: غداً 08:00</p>
-          <p>نقطة التجمع: محطة قطار ${currentCity}</p>
+          <p>نقطة التجمع: محطة قطار ${searchOrigin}</p>
           <p>المقعد: ${selectedSeat} · سيارة 7 مقاعد</p>
           <p>المزايا: تكييف · واي فاي · شاحن</p>
           <hr style="margin:7px 0;">
@@ -429,7 +468,7 @@
         </div>`;
     }
 
-    // 4. الدفع (بدون الدفع عند الصعود)
+    // 4. الدفع
     else if(screen==='pay'){
       const methods=['مدى','Apple Pay','STC Pay','بطاقة ائتمانية'];
       c.innerHTML=`
@@ -492,7 +531,7 @@
           <div class="progress-bar"><div class="progress-fill"></div></div>
           <p>📊 نسبة التقدم: 45% · 🕒 الوقت المتوقع: 12 دقيقة</p>
           <p>📏 المسافة المتبقية: 4.2 كم</p>
-          <p>📍 المحطة القادمة: بوابة 3 — محطة قطار ${currentCity}</p>
+          <p>📍 المحطة القادمة: بوابة 3 — محطة قطار ${searchOrigin}</p>
           <div class="timeline">
             <div>✅ انطلق الكابتن</div>
             <div>🚗 في الطريق إلى نقطة التجمع</div>
@@ -539,7 +578,7 @@
         </div>`;
     }
 
-    // 6. كامل السيارة / عوائل (3 / 7 / 9 + بيانات كاملة للركاب)
+    // 6. كامل السيارة / عوائل (من/إلى ديناميكي + 3/7/9 + بيانات الركاب)
     else if(screen==='fullCar' || screen==='family'){
       const isF=screen==='family';
       const price=priceFor(selectedCarType) + (specialRequests.childSeat?20:0);
@@ -547,12 +586,22 @@
         <img class="banner-full" src="${isF?IMG.family:IMG.car}">
         <div class="plain-card">
           <h3>${isF?'👨‍👩‍👧 حجز عوائل':'🚗 كامل السيارة'}</h3><p>✅ سيارة خاصة — لا مشاركة</p>
-          <label style="margin-top:10px;">نقطة التجمع:</label>
+
+          <label style="margin-top:10px;">من مدينة:</label>
+          <select class="input" onchange="carOrigin=this.value; render();">
+            ${CITIES.map(x=>`<option ${x===carOrigin?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <label>إلى مدينة:</label>
+          <select class="input" onchange="carDest=this.value; render();">
+            ${CITIES.map(x=>`<option ${x===carDest?'selected':''}>${x}</option>`).join('')}
+          </select>
+
+          <label>نقطة التجمع:</label>
           <select class="input" id="pickup" onchange="document.getElementById('pickupCustom').value=this.value">
             ${savedAddresses.map(a=>`<option>${a}</option>`).join('')}
             <option>عنوان آخر (اكتبه بالأسفل)</option>
           </select>
-          <input class="input" id="pickupCustom" value="${isF?'فندق موفنبيك — '+currentCity:'بيتي — '+currentCity}" placeholder="أو اكتب عنواناً مخصصاً">
+          <input class="input" id="pickupCustom" value="${isF?'فندق موفنبيك — '+carOrigin:'بيتي — '+carOrigin}" placeholder="أو اكتب عنواناً مخصصاً">
           <label>ملاحظة للكابتن:</label><input class="input" placeholder="البوابة الخلفية...">
 
           <label style="margin-top:8px;">بيانات الأشخاص المضافين (الاسم · صلة القرابة · رقم الهوية):</label>
@@ -563,10 +612,10 @@
                 <input class="input" value="${n}" placeholder="الاسم الكامل" onchange="passengerNames[${i}]=this.value">
                 <div class="row" style="gap:6px;">
                   <div style="flex:1;">
-                    <input class="input" value="${passengerRelations[i]||''}" placeholder="صلة القرابة (أب/ابن/زوجة...)" onchange="passengerRelations[${i}]=this.value">
+                    <input class="input" value="${passengerRelations[i]||''}" placeholder="صلة القرابة" onchange="passengerRelations[${i}]=this.value">
                   </div>
                   <div style="flex:1;">
-                    <input class="input" value="${passengerIds[i]||''}" maxlength="10" placeholder="رقم الهوية (10 أرقام)" onchange="passengerIds[${i}]=this.value">
+                    <input class="input" value="${passengerIds[i]||''}" maxlength="10" placeholder="رقم الهوية" onchange="passengerIds[${i}]=this.value">
                   </div>
                 </div>
                 <button class="btn btn-danger" style="padding:6px;" onclick="passengerNames.splice(${i},1); passengerRelations.splice(${i},1); passengerIds.splice(${i},1); render();">حذف الراكب</button>
@@ -597,16 +646,30 @@
       drawCarPreview();
     }
 
-    // 7. طرد
+    // 7. طرد (من/إلى ديناميكي)
     else if(screen==='parcelReq'){
       c.innerHTML=`
         <img class="banner-full" src="${IMG.parcel}">
         <div class="plain-card">
           <h3>📦 إرسال طرد مع الكابتن</h3>
+          <label>من مدينة (التسليم):</label>
+          <select class="input" onchange="pFromCity=this.value; render();">
+            ${CITIES.map(x=>`<option ${x===pFromCity?'selected':''}>${x}</option>`).join('')}
+          </select>
+          <label>إلى مدينة (الاستلام):</label>
+          <select class="input" onchange="pToCity=this.value; render();">
+            ${CITIES.map(x=>`<option ${x===pToCity?'selected':''}>${x}</option>`).join('')}
+          </select>
           <label>محطة التسليم:</label>
-          <select class="input" id="pFrom"><option>محطة درب الوطن — ${currentCity}</option><option>محطة سباتكو — ${currentCity}</option></select>
+          <select class="input" id="pFrom">
+            <option>محطة درب الوطن — ${pFromCity}</option>
+            <option>محطة سباتكو — ${pFromCity}</option>
+          </select>
           <label>محطة الاستلام:</label>
-          <select class="input" id="pTo"><option>محطة سباتكو — الرياض</option><option>محطة درب الوطن — الرياض</option></select>
+          <select class="input" id="pTo">
+            <option>محطة سباتكو — ${pToCity}</option>
+            <option>محطة درب الوطن — ${pToCity}</option>
+          </select>
           <label>نوع الطرد:</label>
           <select class="input"><option>وثيقة/مستند</option><option>طرد صغير</option><option>أمانة</option></select>
           <label>وصف الطرد:</label><input class="input" id="pDesc" value="مستندات مهمة">
@@ -843,16 +906,14 @@
     }
   }
 
-  // ===== مخطط كراسي ركاب مشترك (7 مقاعد) =====
+  // مخطط كراسي ركاب مشترك (7 مقاعد)
   function drawSeats(){
     const m=document.getElementById('seatMap'); if(!m) return;
     let seatCounter = 0;
     const rowsLayout = [2, 3, 2];
-
     let html = `<div class="car-layout">
       <div class="car-front">🚗 مقدمة السيارة (السائق)</div>
       <div class="car-row"><div class="car-seat driver">🚗<small>السائق</small></div></div>`;
-
     rowsLayout.forEach(rowCount=>{
       html += `<div class="car-row">`;
       for(let i=0;i<rowCount;i++){
@@ -863,7 +924,6 @@
       }
       html += `</div>`;
     });
-
     html += `<div class="car-legend">
       <span><span class="dot" style="background:#E8F5E9;border:1px solid #81C784;"></span>متاح</span>
       <span><span class="dot" style="background:#FFEBEE;border:1px solid #E57373;"></span>محجوز</span>
@@ -871,34 +931,28 @@
     </div>
     <div style="text-align:center;font-size:11px;color:#666;margin-top:6px;">المقاعد المتاحة: ${seats.filter(s=>!s.taken).length} من أصل 7</div>
     </div>`;
-
     m.innerHTML = html;
     if(selectedSeat) document.getElementById('nextBtn').disabled = false;
   }
-
   function selectSeat(id){
     selectedSeat = id;
     const s = seats.find(x=>x.id===id); if(s) s.taken=true;
     drawSeats();
   }
 
-  // ===== مخطط كراسي السيارة للكامل/العوائل حسب 3 / 7 / 9 =====
+  // مخطط كراسي السيارة للكامل/العوائل حسب 3 / 7 / 9
   function drawCarPreview(){
     const el = document.getElementById('carPreview'); if(!el) return;
     let rowsLayout = [];
     if(selectedCarType===3) rowsLayout = [3];
     else if(selectedCarType===7) rowsLayout = [2,3,2];
-    else rowsLayout = [2,2,3,2]; // 9 مقاعد
-
+    else rowsLayout = [2,2,3,2];
     let seatCounter=0;
     let html = `<div class="car-front">🚗 مقدمة السيارة (${selectedCarType} مقاعد + السائق)</div>
       <div class="car-row"><div class="car-seat driver">🚗<small>السائق</small></div></div>`;
     rowsLayout.forEach(rc=>{
       html += `<div class="car-row">`;
-      for(let i=0;i<rc;i++){
-        seatCounter++;
-        html += `<div class="car-seat free">${seatCounter}</div>`;
-      }
+      for(let i=0;i<rc;i++){ seatCounter++; html += `<div class="car-seat free">${seatCounter}</div>`; }
       html += `</div>`;
     });
     html += `<div class="car-legend">
@@ -917,22 +971,24 @@
     const total = (subtotal + vat).toFixed(2);
     lastBooking = pushBooking({
       type:'ركاب مشترك', clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
-      from:currentCity, to:searchDestination, pickup:'محطة قطار '+currentCity+' — بوابة 3',
+      from:searchOrigin, to:searchDestination, pickup:'محطة قطار '+searchOrigin+' — بوابة 3',
       details:'المقعد: '+selectedSeat+' · سيارة 7 مقاعد' + (couponApplied?' · خصم 10%':''), price:Number(total), code:''
     });
     screen='confirm'; render();
   }
   function finishFullCar(type, price){
+    if(carOrigin===carDest){ alert('⚠️ اختر مدينة وصول مختلفة عن مدينة المغادرة'); return; }
     const pickup=document.getElementById('pickupCustom')?.value || document.getElementById('pickup')?.value || 'نقطة التجمع';
     const names=passengerNames.map((n,i)=>`${n||'راكب '+(i+1)} (${passengerRelations[i]||'-'} · ${passengerIds[i]||'-'})`).join(' | ');
     lastBooking = pushBooking({
       type, clientName:user.name||'أحمد', clientPhone:user.phone||'05XXXXXXXX', clientId:user.id||'1234567890',
-      from:currentCity, to:searchDestination, pickup,
+      from:carOrigin, to:carDest, pickup,
       details:`الركاب: ${names} · العدد: ${passengersCount} · نوع السيارة: ${selectedCarType} مقاعد`, price, code:''
     });
     screen='confirm'; render();
   }
   function finishParcel(){
+    if(pFromCity===pToCity){ alert('⚠️ اختر مدينة استلام مختلفة عن مدينة التسليم'); return; }
     const from=document.getElementById('pFrom')?.value||'محطة';
     const to=document.getElementById('pTo')?.value||'محطة';
     const desc=document.getElementById('pDesc')?.value||'طرد';
