@@ -138,7 +138,6 @@
   let savedAddresses=['بيتي — حي النرجس، الرياض','العمل — طريق الملك فهد'];
   let passengerNames=['أحمد محمد'];
   let couponApplied=false;
-  let ratingValue=5;
   let searchDestination='الدمام';
   let noResultsMode=false;
   let rememberSaved=false;
@@ -203,8 +202,9 @@
   }
   function rebook(){ screen='home'; render(); }
   function searchNow(){
-    searchDestination=document.getElementById('toCity')?.value || 'الدمام';
-    noResultsMode = (searchDestination === 'أبها' || searchDestination === 'الطائف');
+    const dest = document.getElementById('toCity')?.value || 'الدمام';
+    searchDestination = dest;
+    noResultsMode = (dest === 'أبها' || dest === 'الطائف');
     if(noResultsMode){ rememberSaved=false; screen='noResults'; render(); }
     else { screen='search'; render(); }
   }
@@ -262,7 +262,7 @@
         </div>`;
     }
 
-    // 1. الرئيسية (بدون مربعات المدن وبدون المحفظة وبدون ذكرني الثابت)
+    // 1. الرئيسية (بدون مربع بحث رحلة، بدون مربعات المدن، بدون محفظة)
     else if(screen==='home'){
       const db=getDB();
       const activeTrip = db.find(b=>!b.status.includes('ملغي') && !b.status.includes('تم'));
@@ -276,17 +276,7 @@
           <button class="btn" onclick="screen='tracking'; render();">📍 تتبع الرحلة الآن</button>
         </div>` : ''}
 
-        <div class="plain-card">
-          <h4 style="margin-bottom:6px;">🔍 ابحث عن رحلة</h4>
-          <label>من:</label>
-          <select class="input" id="fromCity">${CITIES.map(x=>`<option ${x===currentCity?'selected':''}>${x}</option>`).join('')}</select>
-          <label>إلى:</label>
-          <select class="input" id="toCity"><option>الدمام</option><option>جدة</option><option>القصيم</option><option>أبها</option><option>الطائف</option></select>
-          <label>التاريخ:</label><input class="input" type="date">
-          <button class="btn" onclick="currentCity=document.getElementById('fromCity').value; searchNow();">🔍 ابحث</button>
-        </div>
-
-        <div class="card" onclick="screen='search'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>${seats.filter(s=>!s.taken).length} مقاعد متبقية</p></div></div>
+        <div class="card" onclick="screen='search'; render();"><img class="card-thumb" src="${IMG.road}"><div class="card-body"><h3>🚐 ركاب مشترك</h3><p>${seats.filter(s=>!s.taken).length} مقاعد متبقية · اختر الوجهة داخل البحث</p></div></div>
         <div class="card" onclick="screen='fullCar'; render();"><img class="card-thumb" src="${IMG.car}"><div class="card-body"><h3>🚗 كامل السيارة (أفراد)</h3><p>4 / 7 / 9 ركاب + نقطة تجمع</p></div></div>
         <div class="card" onclick="screen='family'; render();"><img class="card-thumb" src="${IMG.family}"><div class="card-body"><h3>👨‍👩‍👧 حجز عوائل</h3><p>سيارة عائلية خاصة</p></div></div>
         <div class="card" onclick="screen='parcelReq'; render();"><img class="card-thumb" src="${IMG.parcel}"><div class="card-body"><h3>📦 إرسال طرد</h3><p>من محطة لمحطة + كود تسليم</p></div></div>
@@ -308,13 +298,23 @@
         </div>`;
     }
 
-    // 3. نتائج الرحلات
+    // 3. نتائج الرحلات (وفيها اختيار الوجهة)
     else if(screen==='search'){
       const free=seats.filter(s=>!s.taken).length;
       c.innerHTML=`
         <img class="banner-full" src="${IMG.road}">
         <div class="plain-card">
-          <p>📍 ${currentCity} → ${searchDestination}</p>
+          <label>إلى أين تريد السفر؟</label>
+          <div class="row" style="gap:6px;">
+            <input class="input" value="${currentCity}" disabled style="margin:0;">
+            <select class="input" id="toCity" style="margin:0;" onchange="searchNow()">
+              <option value="الدمام">الدمام</option>
+              <option value="جدة">جدة</option>
+              <option value="القصيم">القصيم</option>
+              <option value="أبها">أبها</option>
+              <option value="الطائف">الطائف</option>
+            </select>
+          </div>
           <div class="row" style="margin-bottom:8px;">
             <span class="chip active">الكل</span>
             <span class="chip">4</span>
@@ -618,7 +618,7 @@
         </div>`;
     }
 
-    // حسابي (بدون محفظة ونقاط)
+    // حسابي (بدون محفظة)
     else if(screen==='account'){
       c.innerHTML=`
         <div class="plain-card">
