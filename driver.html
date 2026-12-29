@@ -5,30 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>واجهة الكابتن - النقل بين المدن</title>
 <style>
-  * { box-sizing: border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
+  * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
   body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; }
-  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 12px; border-radius:8px; font-size:13px; font-weight:bold; }
-  .screen-wrap { min-height:calc(100vh - 56px); background:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
-  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 32%, rgba(247,248,250,0.96) 58%, #F7F8FA 100%); padding:16px 16px 30px; }
-  .hero-full { position:relative; height:230px; border-radius:18px; overflow:hidden; margin-bottom:16px; }
+  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; }
+  .screen-wrap { min-height:calc(100vh - 52px); background:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
+  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 30%, rgba(247,248,250,0.96) 55%, #F7F8FA 100%); padding:14px 14px 30px; }
+  .hero-full { position:relative; height:210px; border-radius:18px; overflow:hidden; margin-bottom:14px; }
   .hero-full img { width:100%; height:100%; object-fit:cover; }
-  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:16px; color:#fff; }
-  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
-  .btn { width:100%; padding:14px; background:#0F6B4F; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#fff; }
+  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
+  .btn { width:100%; padding:13px; background:#0F6B4F; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:8px; }
   .btn:disabled { background:#ccc; cursor:not-allowed; }
   .btn-sec { background:#fff; color:#0F6B4F; border:2px solid #0F6B4F; }
   .btn-warn { background:#ED6C02; }
   .badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:bold; background:#FFF3E0; color:#ED6C02; }
-  .input { width:100%; padding:12px; border:1px solid #ccc; border-radius:10px; margin:8px 0; font-size:14.5px; background:#fff; }
+  .input { width:100%; padding:11px; border:1px solid #ccc; border-radius:10px; margin:8px 0; font-size:14px; background:#fff; }
 </style>
 </head>
 <body>
 
 <div class="top-bar">
   <a href="index.html">‹ البوابة</a>
-  <span style="font-size:16px;font-weight:bold;">🚗 واجهة الكابتن</span>
-  <span>الكابتن</span>
+  <span style="font-size:15.5px;font-weight:bold;">🚗 واجهة الكابتن</span>
+  <a href="admin.html">الإدارة ›</a>
 </div>
 
 <div class="screen-wrap"><div class="screen-overlay" id="mainContent"></div></div>
@@ -54,10 +54,7 @@
         <div class="hero-full"><img src="${IMG.road}"><div class="hero-text"><h2>🚗 بوابة الكابتن</h2><p>التحقق عبر أبشر + جاهزية السيارة + استقبال الطلبات</p></div></div>
         <div class="plain-card">
           <h3>📄 توثيق الكابتن</h3>
-          <p>☑️ رخصة القيادة (Absher)</p>
-          <p>☑️ استمارة السيارة (Absher)</p>
-          <p>☑️ التأمين (Absher)</p>
-          <p>☑️ الفحص الدوري</p>
+          <p>☑️ رخصة القيادة (Absher)</p><p>☑️ استمارة السيارة (Absher)</p><p>☑️ التأمين (Absher)</p><p>☑️ الفحص الدوري</p>
           <label style="display:block;margin-top:10px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أقر أن السيارة نظيفة والمكيف والمقاعد والإطارات جاهزة</label>
           <label style="display:block;margin-top:6px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أوافق على الالتزامات (الحجز الموجه ملزم)</label>
           <button class="btn" id="readyBtn" disabled onclick="driverAvailable=true; screen='home'; render();">تفعيل "متاح لاستقبال الركاب"</button>
@@ -68,9 +65,15 @@
       c.innerHTML=`
         <div class="hero-full"><img src="${driverAvailable?IMG.road:IMG.desert}"><div class="hero-text"><h2>${driverAvailable?'🟢 متاح لاستقبال الركاب':'🔴 غير متاح حالياً'}</h2><p>الأولوية: #1 (FIFO) · اضغط للتبديل</p></div></div>
         <button class="btn btn-sec" onclick="driverAvailable=!driverAvailable; render();">${driverAvailable?'إيقاف التوفر مؤقتاً':'تفعيل "متاح" الآن'}</button>
+        <div class="plain-card" style="margin-top:12px;">
+          <h3>💰 ما لك وما عليك</h3>
+          <p>سعر الرحلة: 520 ريال · عمولة المنصة 13% (68 ريال)</p>
+          <p><b>💰 صافي أرباحك: 452 ريال</b></p>
+          <p style="font-size:12px;color:#666;">الالتزامات: التواجد قبل 15 دقيقة · نظافة السيارة · عدم الإلغاء إلا بعذر</p>
+        </div>
 
-        <h3 style="margin:16px 0 8px;">🔔 إشعارات الحجوزات الموجهة (${active.length})</h3>
-        ${active.length===0?'<div class="plain-card"><p>لا توجد طلبات جديدة. اذهب إلى <a href="client.html" style="color:#0F6B4F;font-weight:bold;">واجهة العميل</a> واحجز رحلة لتظهر هنا فوراً!</p></div>':''}
+        <h3 style="margin:14px 0 8px;">🔔 إشعارات الحجوزات الموجهة (${active.length})</h3>
+        ${active.length===0?'<div class="plain-card"><p>لا توجد طلبات جديدة. افتح <a href="client.html" style="color:#0F6B4F;font-weight:bold;">واجهة العميل</a> واحجز رحلة لتظهر هنا فوراً!</p></div>':''}
         ${active.map(b=>`
           <div class="plain-card" style="border-right:4px solid #0F6B4F;">
             <div style="display:flex;justify-content:space-between;align-items:center;"><b>${b.id} — ${b.type}</b><span class="badge">${b.status}</span></div>
@@ -79,7 +82,7 @@
             <p>📍 من: ${b.from} → إلى: ${b.to}</p>
             <p>📌 نقطة التجمع: <b>${b.pickup}</b></p>
             <p>📋 التفاصيل: ${b.details}</p>
-            <p>💰 المبلغ: <b>${b.price} ريال</b></p>
+            <p>💰 المبلغ: <b>${b.price} ريال</b> (صافي لك: ${(b.price*0.87).toFixed(0)} ريال)</p>
             ${b.type==='طرد'?`
               <input class="input" id="code-${b.id}" placeholder="أدخل كود تسليم الطرد (6 أرقام)">
               <button class="btn" onclick="deliver('${b.id}')">تأكيد تسليم الطرد</button>
@@ -94,11 +97,7 @@
     else if(screen==='travel'){
       c.innerHTML=`
         <div class="hero-full"><img src="${IMG.desert}"><div class="hero-text"><h2>🚗 مسافر في الخط</h2><p>الحجوزات الجديدة تنتقل للتالي في الترتيب</p></div></div>
-        <div class="plain-card">
-          <h3>الرحلة جارية</h3>
-          <p>الحجوزات المؤكدة تبقى معك حتى الوصول.</p>
-          <button class="btn" onclick="screen='home'; render();">🏁 وصلت — إنهاء الرحلة</button>
-        </div>`;
+        <div class="plain-card"><h3>🏁 الرحلة جارية</h3><p>الحجوزات المؤكدة تبقى معك، والطلبات الجديدة تتجه للكابتن التالي.</p><button class="btn" onclick="screen='home'; render();">🏁 وصلت — إنهاء الرحلة</button></div>`;
     }
   }
 
@@ -118,7 +117,6 @@
   }
 
   render();
-  // تحديث تلقائي كل ثانيتين لاستقبال حجوزات العميل الجديدة لحظياً
   setInterval(render, 2000);
 </script>
 </body>
