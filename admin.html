@@ -3,162 +3,1318 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة الإدارة - النقل بين المدن</title>
+<title>لوحة الإدارة V4 — النقل بين المدن</title>
 <style>
-  * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
-  body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; }
-  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; }
-  .screen-wrap { min-height:calc(100vh - 52px); background:url('https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
-  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 28%, rgba(247,248,250,0.96) 55%, #F7F8FA 100%); padding:14px 14px 30px; }
-  .hero-full { position:relative; height:200px; border-radius:18px; overflow:hidden; margin-bottom:14px; }
-  .hero-full img { width:100%; height:100%; object-fit:cover; }
-  .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#fff; }
-  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
-  .badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:bold; background:#FFF3E0; color:#ED6C02; }
-  .badge-ok { background:#E8F5E9; color:#2E7D32; }
-  .btn { width:100%; padding:12px; background:#0F6B4F; color:#fff; border:none; border-radius:10px; font-size:13.5px; font-weight:bold; cursor:pointer; margin-top:8px; }
-  .btn-sec { background:#fff; color:#0F6B4F; border:2px solid #0F6B4F; }
-  .btn-danger { background:#D32F2F; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-  .tabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:12px; padding-bottom:4px; }
-  .tab { padding:9px 12px; border-radius:10px; font-size:12.5px; font-weight:bold; cursor:pointer; background:#fff; color:#0F6B4F; border:1px solid #0F6B4F; white-space:nowrap; }
-  .tab.active { background:#0F6B4F; color:#fff; }
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;margin:0;padding:0}
+  body{background:#0b0f0d;min-height:100vh;color:#1A1A1A}
+  .topbar{background:rgba(15,107,79,.96);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+  .topbar a,.topbar button{color:#fff;text-decoration:none;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:bold;border:none;cursor:pointer}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#0F6B4F;position:sticky;top:52px;z-index:99}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:7px 12px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-size:11.5px;font-weight:bold;white-space:nowrap;cursor:pointer;border:none}
+  .tab.active{background:#fff;color:#0F6B4F}
+  .content{padding:14px;max-width:1100px;margin:0 auto}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.08);border:1px solid #eee}
+  .card h3{margin-bottom:8px;font-size:15px;color:#0F6B4F}
+  .card h4{font-size:13px;margin:8px 0 4px;color:#333}
+  .row{display:flex;justify-content:space-between;align-items:center;margin:5px 0;gap:8px;font-size:12.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+  .stat{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #eee}
+  .stat p{font-size:10.5px;color:#666}
+  .stat h2{font-size:20px;color:#0F6B4F;margin:4px 0}
+  .stat small{font-size:9.5px;color:#888}
+  .stat.red h2{color:#D32F2F}
+  .stat.orange h2{color:#ED6C02}
+  .btn{padding:9px 12px;border:none;border-radius:10px;font-size:12px;font-weight:bold;cursor:pointer;background:#0F6B4F;color:#fff}
+  .btn-sec{background:#fff;color:#0F6B4F;border:1.5px solid #0F6B4F}
+  .btn-danger{background:#D32F2F}
+  .btn-warn{background:#ED6C02}
+  .btn-blue{background:#1565C0}
+  .btn-sm{padding:5px 9px;font-size:11px;border-radius:8px;margin:2px}
+  .badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:bold;background:#E8F5E9;color:#2E7D32}
+  .badge-warn{background:#FFF3E0;color:#ED6C02}
+  .badge-red{background:#FFEBEE;color:#D32F2F}
+  .badge-blue{background:#E3F2FD;color:#1565C0}
+  .badge-gray{background:#eee;color:#666}
+  .badge-gold{background:#FFF8E1;color:#B8860B;border:1px solid #FFD700}
+  .badge-purple{background:#F3E5F5;color:#7B1FA2}
+  .input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin-bottom:8px;font-size:12.5px;background:#fff}
+  label{font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;color:#333}
+  .filter-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
+  .chip{padding:6px 10px;border-radius:16px;border:1px solid #ccc;background:#fff;cursor:pointer;font-size:11px;font-weight:600;white-space:nowrap}
+  .chip.active{background:#0F6B4F;color:#fff;border-color:#0F6B4F}
+  .item{border-top:1px solid #eee;padding:10px 0}
+  .item:first-child{border-top:none}
+  .bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11.5px}
+  .bar-fill{height:12px;border-radius:4px;background:linear-gradient(90deg,#0F6B4F,#4CAF50)}
+  .bar-track{flex:1;background:#eee;border-radius:4px;height:12px}
+  .grid-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mini{background:#f7faf8;border-radius:10px;padding:10px}
+  .mini b{display:block;font-size:14px;color:#0F6B4F}
+  .mini span{font-size:10.5px;color:#666}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0F6B4F,#064a37);padding:16px}
+  .login-card{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .login-card h1{font-size:20px;color:#0F6B4F;margin-bottom:4px;text-align:center}
+  .login-card p{font-size:12px;color:#666;text-align:center;margin-bottom:14px}
+  .timeline{border-right:2px solid #0F6B4F;padding-right:10px;margin:6px 0}
+  .timeline div{margin-bottom:6px;font-size:11.5px}
+  .search{display:flex;gap:6px;margin-bottom:10px}
+  .search input{margin:0}
+  .empty{text-align:center;padding:24px;color:#666;font-size:12.5px}
+  .table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .table th{background:#f7faf8;padding:8px;text-align:right;font-weight:bold;color:#0F6B4F;border-bottom:2px solid #0F6B4F}
+  .table td{padding:8px;border-bottom:1px solid #eee}
+  .heat-cell{padding:8px;text-align:center;font-weight:bold;color:#fff;border-radius:6px;margin:2px}
+  .perm-matrix td,.perm-matrix th{font-size:11px;padding:6px}
+  .perm-matrix .y{color:#2E7D32;font-weight:bold}
+  .perm-matrix .n{color:#D32F2F}
+  .toggle{position:relative;width:44px;height:24px;background:#ccc;border-radius:12px;cursor:pointer;transition:.2s}
+  .toggle.on{background:#0F6B4F}
+  .toggle::after{content:'';position:absolute;top:2px;right:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+  .toggle.on::after{right:22px}
+  .tab-btn-group{display:flex;gap:6px;margin-bottom:10px}
+  .tab-btn{padding:7px 12px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:12px;cursor:pointer;font-weight:600}
+  .tab-btn.active{background:#0F6B4F;color:#fff;border-color:#0F6B4F}
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <a href="index.html">‹ البوابة</a>
-  <span style="font-size:15.5px;font-weight:bold;">🛠️ لوحة الإدارة</span>
-  <a href="driver.html">الكابتن ›</a>
-</div>
-
-<div class="screen-wrap"><div class="screen-overlay" id="mainContent"></div></div>
+<div id="app"></div>
 
 <script>
-  function getDB(){ return JSON.parse(localStorage.getItem('ride_bookings') || '[]'); }
-  function saveDB(a){ localStorage.setItem('ride_bookings', JSON.stringify(a)); }
+/* ================================================================
+   لوحة الإدارة V4 — 30 قسماً
+   ================================================================ */
 
-  let tab = 'bookings';
+const TABS = [
+  {id:'dashboard',label:'📊 لوحة القيادة'},
+  {id:'bookings',label:'📋 الحجوزات'},
+  {id:'drivers',label:'👤 الكباتن'},
+  {id:'clients',label:'👥 العملاء'},
+  {id:'parcels',label:'📦 الطرود'},
+  {id:'finance',label:'💰 المالية'},
+  {id:'disputes',label:'⚖️ النزاعات'},
+  {id:'routes',label:'🗺️ الوجهات'},
+  {id:'stations',label:'🏢 المحطات'},
+  {id:'pricing',label:'💵 التسعير الديناميكي'},
+  {id:'coupons',label:'🎟️ الكوبونات'},
+  {id:'broadcast',label:'📢 البث'},
+  {id:'templates',label:'📝 قوالب الرسائل'},
+  {id:'analytics',label:'📈 التحليلات'},
+  {id:'forecast',label:'🔮 التنبؤ'},
+  {id:'geo',label:'🗺️ الخريطة الحرارية'},
+  {id:'reports',label:'📄 التقارير'},
+  {id:'pl',label:'📊 P&L'},
+  {id:'vat',label:'🧾 تقرير الضريبة'},
+  {id:'compliance',label:'🛡️ الامتثال'},
+  {id:'audit',label:'📜 سجل التدقيق'},
+  {id:'kyc',label:'📄 التوثيق KYC'},
+  {id:'payouts',label:'💳 التحويلات'},
+  {id:'fraud',label:'🔍 الاحتيال'},
+  {id:'emergency',label:'🚨 الطوارئ'},
+  {id:'support',label:'💬 الدعم'},
+  {id:'health',label:'❤️ صحة النظام'},
+  {id:'rbac',label:'🔐 الأدوار والصلاحيات'},
+  {id:'integrations',label:'🔌 التكاملات'},
+  {id:'content',label:'📚 المحتوى'},
+  {id:'features',label:'🚩 أعلام الميزات'},
+  {id:'versions',label:'📱 إدارة الإصدارات'},
+  {id:'settings',label:'⚙️ الإعدادات'},
+  {id:'backup',label:'💾 النسخ الاحتياطي'}
+];
 
-  function render(){
-    const c = document.getElementById('mainContent');
-    const db = getDB();
-    const total = db.reduce((s,b)=>s+b.price,0);
-    const commission = (total*0.13).toFixed(1);
+/* ===================== التخزين ===================== */
+function getDB(){ try{return JSON.parse(localStorage.getItem('ride_bookings')||'[]')}catch(e){return[]} }
+function saveDB(a){ localStorage.setItem('ride_bookings',JSON.stringify(a)) }
 
-    c.innerHTML = `
-      <div class="hero-full">
-        <img src="https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?auto=format&fit=crop&w=1600&q=90">
-        <div class="hero-text"><h2>🛠️ لوحة الإدارة والرقابة</h2><p>متابعة الطلبات · الكباتن · الشكاوى · الوجهات · الامتثال</p></div>
-      </div>
+function getAdmin(){
+  const def={
+    loggedIn:false, email:'admin@ride.sa', mfaCode:'',
+    settings:{commission:13,vat:15,appName:'النقل بين المدن',vatNumber:'300123456700003',currency:'ر.س',payoutDay:'الأحد',supportPhone:'920000000',minAppVersion:'1.0.0'},
+    stations:[
+      {id:1,name:'محطة درب الوطن',city:'الدمام',hours:'08:00-22:00',active:true,capacity:50},
+      {id:2,name:'محطة سباتكو',city:'الرياض',hours:'06:00-23:00',active:true,capacity:100},
+      {id:3,name:'محطة قطار الرياض',city:'الرياض',hours:'24/7',active:true,capacity:200}
+    ],
+    routes:[
+      {id:1,from:'الرياض',to:'الدمام',price3:300,price7:520,price9:650,active:true,demand:'عالي',distance:400,duration:270},
+      {id:2,from:'الرياض',to:'جدة',price3:450,price7:650,price9:750,active:true,demand:'عالي',distance:950,duration:540},
+      {id:3,from:'الرياض',to:'القصيم',price3:280,price7:380,price9:450,active:true,demand:'متوسط',distance:320,duration:210},
+      {id:4,from:'جدة',to:'مكة المكرمة',price3:120,price7:180,price9:250,active:true,demand:'عالي',distance:80,duration:60}
+    ],
+    coupons:[
+      {code:'SAVE10',type:'percent',value:10,active:true,uses:45,limit:100},
+      {code:'FIRST15',type:'fixed',value:15,active:true,uses:20,limit:500}
+    ],
+    surge:[
+      {id:1,route:'الرياض-الدمام',factor:1.0,active:false,reason:'الوضع الطبيعي'},
+      {id:2,route:'الرياض-جدة',factor:1.2,active:false,reason:'نهاية الأسبوع'}
+    ],
+    drivers:[
+      {id:1,name:'محمد العتيبي',phone:'0551234567',plate:'أ ب ج 1234',vehicleType:7,rating:4.8,trips:120,status:'نشط',verified:true,priority:1,suspended:false,acceptance:95,cancelRate:2,weeklyEarnings:3450},
+      {id:2,name:'علي أحمد',phone:'0559876543',plate:'د هـ و 5678',vehicleType:9,rating:4.6,trips:85,status:'مسافر',verified:true,priority:2,suspended:false,acceptance:88,cancelRate:5,weeklyEarnings:2100},
+      {id:3,name:'سعد فهد',phone:'0553333333',plate:'ح ط ي 9012',vehicleType:3,rating:4.3,trips:30,status:'قيد التوثيق',verified:false,priority:5,suspended:false,acceptance:100,cancelRate:0,weeklyEarnings:800}
+    ],
+    kycQueue:[
+      {id:1,name:'سعد فهد',phone:'0553333333',docs:['الهوية','الرخصة','الاستمارة','التأمين'],date:'اليوم',selfie:true,iban:'SA001234'}
+    ],
+    clients:[
+      {id:1,name:'أحمد محمد',phone:'0501111111',idNumber:'1234567890',trips:12,rating:4.9,blocked:false,verified:true,segment:'VIP',totalSpent:1800},
+      {id:2,name:'سعد علي',phone:'0502222222',idNumber:'0987654321',trips:5,rating:4.5,blocked:false,verified:true,segment:'عادي',totalSpent:750},
+      {id:3,name:'سارة خالد',phone:'0503333333',idNumber:'1122334455',trips:1,rating:5.0,blocked:false,verified:true,segment:'جديد',totalSpent:150}
+    ],
+    disputes:[
+      {id:'#D-001',booking:'#B1001',client:'أحمد',driver:'محمد',reason:'تأخر السائق 20 دقيقة',status:'مفتوح',date:'اليوم',evidence:['photo_1.jpg','photo_2.jpg']},
+      {id:'#D-002',booking:'#B1002',client:'سارة',driver:'علي',reason:'طرد تالف',status:'قيد المعالجة',date:'أمس',evidence:['photo_3.jpg']}
+    ],
+    broadcasts:[
+      {id:1,title:'عرض نهاية الأسبوع',message:'خصم 15% على مسار الرياض-الدمام',audience:'العملاء',date:'أمس',sent:120,delivered:118,opened:65}
+    ],
+    templates:[
+      {id:1,name:'تنبيه قبل الرحلة',body:'🚗 رحلتك مع {driver} غداً {time} من {from} إلى {to}',type:'SMS'},
+      {id:2,name:'تأكيد الحجز',body:'✅ تم تأكيد حجزك {id}. الكابتن: {driver}',type:'SMS'},
+      {id:3,name:'تذكير بالدفع',body:'💰 لديك مبلغ {amount} ر.س بانتظار الدفع',type:'Push'}
+    ],
+    auditLog:[
+      {time:'10:30',user:'admin',action:'وافق على توثيق محمد العتيبي',ip:'192.168.1.10'},
+      {time:'10:15',user:'admin',action:'حل نزاع #D-001 (استرداد كامل)',ip:'192.168.1.10'},
+      {time:'09:50',user:'finance',action:'حوّل 3,450 ريال لمحمد العتيبي',ip:'192.168.1.11'},
+      {time:'09:30',user:'compliance',action:'صدّر تقرير TGA الشهري',ip:'192.168.1.12'}
+    ],
+    incidents:[
+      {id:'#I-001',type:'محاولة دخول مشبوهة',severity:'متوسط',date:'اليوم',status:'تم الحظر',notifiedSdaia:false},
+      {id:'#I-002',type:'ثغرة XSS',severity:'عالي',date:'قبل 3 أيام',status:'تم الإصلاح',notifiedSdaia:true}
+    ],
+    pdplRequests:[
+      {id:'#P-001',client:'أحمد',type:'نسخة من البيانات',status:'قيد المعالجة',date:'اليوم',deadline:'3 أيام'},
+      {id:'#P-002',client:'سعاد',type:'حذف البيانات',status:'مكتمل',date:'أمس',deadline:'انتهى'}
+    ],
+    supportTickets:[
+      {id:'#T-001',subject:'لم يصلني كود التسليم',client:'أحمد',priority:'عالي',status:'مفتوح',date:'اليوم',messages:3}
+    ],
+    payouts:[
+      {id:'#PO-001',driver:'محمد العتيبي',amount:3450,status:'بانتظار الموافقة',date:'اليوم',iban:'SA001234'},
+      {id:'#PO-002',driver:'علي أحمد',amount:2100,status:'بانتظار الموافقة',date:'اليوم',iban:'SA005678'}
+    ],
+    fraud:[
+      {id:'#F-001',type:'حجوزات متكررة مشبوهة',client:'0501111111',severity:'متوسط',status:'قيد المراجعة',evidence:'5 حجوزات في دقيقة'},
+      {id:'#F-002',type:'دفع مشبوه',client:'0502222222',severity:'عالي',status:'تم الحظر',evidence:'بطاقة مكررة'}
+    ],
+    emergencyAlerts:[
+      {id:'#SOS-001',driver:'علي أحمد',location:'طريق الرياض-الدمام كم 80',time:'قبل 5 دقائق',status:'مفتوح',lat:26.123,lng:49.456}
+    ],
+    roles:[
+      {id:1,name:'Admin',desc:'مدير النظام - كل الصلاحيات',users:1},
+      {id:2,name:'Operations',desc:'إدارة الرحلات والكباتن',users:2},
+      {id:3,name:'Compliance',desc:'التوثيق والتقارير التنظيمية',users:1},
+      {id:4,name:'Finance',desc:'التسويات والفواتير',users:1},
+      {id:5,name:'Support',desc:'الدعم والنزاعات',users:3}
+    ],
+    users:[
+      {id:1,name:'مدير النظام',email:'admin@ride.sa',role:'Admin',status:'نشط',lastLogin:'اليوم 10:30'},
+      {id:2,name:'مسؤول العمليات',email:'ops@ride.sa',role:'Operations',status:'نشط',lastLogin:'اليوم 09:15'},
+      {id:3,name:'مسؤول الامتثال',email:'compliance@ride.sa',role:'Compliance',status:'نشط',lastLogin:'أمس 16:40'},
+      {id:4,name:'المحاسب',email:'finance@ride.sa',role:'Finance',status:'نشط',lastLogin:'اليوم 08:00'},
+      {id:5,name:'الدعم الفني',email:'support@ride.sa',role:'Support',status:'نشط',lastLogin:'اليوم 11:20'}
+    ],
+    integrations:[
+      {id:1,name:'Moyasar (الدفع)',status:'متصل',lastSync:'قبل 5 د',apiKey:'pk_live_xxx'},
+      {id:2,name:'Absher (التحقق)',status:'متصل',lastSync:'قبل 10 د',apiKey:'absher_xxx'},
+      {id:3,name:'ZATCA (الفوترة)',status:'متصل',lastSync:'قبل 15 د',apiKey:'zatca_xxx'},
+      {id:4,name:'Google Maps',status:'متصل',lastSync:'مستمر',apiKey:'gm_xxx'},
+      {id:5,name:'Twilio (SMS)',status:'متصل',lastSync:'قبل 2 د',apiKey:'tw_xxx'},
+      {id:6,name:'Firebase (Push)',status:'متصل',lastSync:'مستمر',apiKey:'fb_xxx'}
+    ],
+    content:[
+      {id:1,type:'FAQ',title:'كيف ألغي حجزاً؟',body:'من رحلاتي ← إلغاء الحجز',status:'منشور'},
+      {id:2,type:'FAQ',title:'هل الطرد للباب؟',body:'لا، التسليم في المحطات المعتمدة',status:'منشور'},
+      {id:3,type:'Terms',title:'الشروط والأحكام',body:'...',status:'منشور'},
+      {id:4,type:'Privacy',title:'سياسة الخصوصية PDPL',body:'...',status:'منشور'}
+    ],
+    features:[
+      {id:1,name:'الدفع بالتقسيط',enabled:false,rollout:0},
+      {id:2,name:'حجز متكرر',enabled:true,rollout:50},
+      {id:3,name:'مشاركة الرحلة',enabled:true,rollout:100},
+      {id:4,name:'الوضع الليلي',enabled:true,rollout:100},
+      {id:5,name:'إرسال طرود للباب',enabled:false,rollout:0}
+    ],
+    versions:[
+      {id:1,platform:'iOS',version:'2.3.0',mandatory:false,released:'2026-12-01',downloads:5200},
+      {id:2,platform:'Android',version:'2.3.0',mandatory:false,released:'2026-12-01',downloads:8400},
+      {id:3,platform:'Android',version:'2.2.0',mandatory:true,released:'2026-11-15',downloads:12000}
+    ]
+  };
+  try{
+    const saved=JSON.parse(localStorage.getItem('admin_state')||'{}');
+    return {...def,...saved,settings:{...def.settings,...(saved.settings||{})}};
+  }catch(e){return def}
+}
+function saveAdmin(a){ localStorage.setItem('admin_state',JSON.stringify(a)) }
 
-      <div class="grid2">
-        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:11.5px;color:#666;">إجمالي الحجوزات</p><h2 style="color:#0F6B4F;">${db.length}</h2></div>
-        <div class="plain-card" style="margin:0;text-align:center;"><p style="font-size:11.5px;color:#666;">عمولة المنصة 13%</p><h2 style="color:#0F6B4F;">${commission} ر.س</h2></div>
-      </div>
+let admin=getAdmin(), tab='dashboard', bookingsFilter='الكل', searchTerm='', financeTab='نظرة عامة', analyticsTab='الإيراد', driversFilter='الكل';
 
-      <div class="tabs">
-        <div class="tab ${tab==='bookings'?'active':''}" onclick="tab='bookings'; render();">📋 الحجوزات</div>
-        <div class="tab ${tab==='drivers'?'active':''}" onclick="tab='drivers'; render();">👤 الكباتن</div>
-        <div class="tab ${tab==='complaints'?'active':''}" onclick="tab='complaints'; render();">🚨 الشكاوى</div>
-        <div class="tab ${tab==='routes'?'active':''}" onclick="tab='routes'; render();">🗺️ الوجهات</div>
-        <div class="tab ${tab==='finance'?'active':''}" onclick="tab='finance'; render();">💰 المالية</div>
-      </div>
+function addAudit(action){
+  admin.auditLog.unshift({time:new Date().toLocaleTimeString('ar-SA'), user:'admin', action, ip:'192.168.1.10'});
+  admin.auditLog=admin.auditLog.slice(0,50);
+  saveAdmin(admin);
+}
 
-      ${tab==='bookings' ? `
-        <h3 style="margin-bottom:8px;">📋 سجل الطلبات وتفاصيل العملاء</h3>
-        ${db.length===0?'<div class="plain-card"><p>لا توجد طلبات بعد — أي حجز من واجهة العميل يظهر هنا فوراً.</p></div>':''}
-        ${db.map((b,idx)=>`
-          <div class="plain-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <b>${b.id} — ${b.type}</b>
-              <span class="badge ${b.status.includes('تم')?'badge-ok':''}">${b.status}</span>
-            </div>
-            <p style="margin-top:6px;">👤 العميل: <b>${b.clientName}</b> · 📱 ${b.clientPhone}</p>
-            <p>🆔 الهوية: ${b.clientId}</p>
-            <p>🚗 الكابتن: ${b.driver||'محمد العتيبي'}</p>
-            <p>📍 من: ${b.from} → إلى: ${b.to}</p>
-            <p>📌 نقطة التجمع: ${b.pickup}</p>
-            <p>📋 التفاصيل: ${b.details}</p>
-            <p>💰 المبلغ: <b>${b.price} ريال</b> · 🕒 ${b.date||''}</p>
-            ${!b.status.includes('تم')?`<button class="btn btn-danger" onclick="cancelBooking(${idx})">إلغاء الطلب وإبلاغ العميل</button>`:''}
-          </div>
-        `).join('')}
-      ` : ''}
-
-      ${tab==='drivers' ? `
-        <h3 style="margin-bottom:8px;">👤 إدارة الكباتن والأولويات</h3>
-        <div class="plain-card">
-          <b>محمد العتيبي</b> — ⭐4.8 · 7 ركاب
-          <p>الحالة: 🟢 متاح · الأولوية: #1 (FIFO)</p>
-          <p>الوثائق: ✅ هوية · ✅ رخصة · ✅ استمارة · ✅ تأمين</p>
-          <p>الإلغاءات هذا الأسبوع: 0</p>
-          <button class="btn btn-danger" onclick="alert('تم تعليق الكابتن مؤقتاً')">تعليق مؤقت</button>
-        </div>
-        <div class="plain-card">
-          <b>علي أحمد</b> — ⭐4.6 · 9 ركاب
-          <p>الحالة: 🚗 مسافر في الخط · الأولوية: #2</p>
-          <p>الطلبات الجديدة تتجه للتالي تلقائياً</p>
-        </div>
-      ` : ''}
-
-      ${tab==='complaints' ? `
-        <h3 style="margin-bottom:8px;">🚨 الشكاوى والتقييمات والملاحظات</h3>
-        <div class="plain-card">
-          <b>#C-001 — العميل أحمد</b>
-          <p>ضد الكابتن محمد · السبب: تأخر السائق</p>
-          <p>الحل: استرداد نصف المبلغ + تنبيه الكابتن</p>
-          <button class="btn" onclick="alert('تم حل الشكوى وإشعار العميل')">حل الشكوى</button>
-        </div>
-        <div class="plain-card">
-          <b>#F-001 — ملاحظة عميل</b>
-          <p>"أقترح إضافة مسار الرياض → أبها"</p>
-          <button class="btn btn-sec" onclick="tab='routes'; render();">تحويل لوجهة جديدة</button>
-        </div>
-      ` : ''}
-
-      ${tab==='routes' ? `
-        <h3 style="margin-bottom:8px;">🗺️ فتح وجهات جديدة</h3>
-        <div class="plain-card">
-          <p>🟢 الرياض → الدمام (نشط · 12 كابتن)</p>
-          <p>🟢 الرياض → القصيم (نشط · 8 كباتن)</p>
-          <hr style="margin:8px 0;">
-          <b>🆕 طلب وجهة: الرياض → أبها</b>
-          <p>المصدر: ملاحظة عميل #F-001 · الحالة: قيد الدراسة</p>
-          <p>دراسة الجدوى: 15 رحلة/أسبوع · إيراد متوقع 85,000 ريال/شهر</p>
-          <button class="btn" onclick="alert('تم اعتماد إطلاق الوجهة تجريبياً بـ 5 كباتن')">اعتماد الإطلاق</button>
-        </div>
-      ` : ''}
-
-      ${tab==='finance' ? `
-        <h3 style="margin-bottom:8px;">💰 التسويات والفواتير الضريبية</h3>
-        <div class="plain-card">
-          <p>إجمالي المستحقات للكباتن: ${(total*0.87).toFixed(1)} ر.س</p>
-          <p>عمولة المنصة (13%): ${commission} ر.س</p>
-          <p>ضريبة القيمة المضافة المحصلة (15%): ${(total*0.15).toFixed(1)} ر.س</p>
-          <button class="btn" onclick="alert('تم تصدير الفواتير لـ ZATCA')">تصدير الفواتير لـ ZATCA</button>
-        </div>
-        <div class="plain-card">
-          <p>📄 تقارير الامتثال (TGA): تصدير PDF/CSV</p>
-          <p>🛡️ سجل التدقيق وطلبات PDPL</p>
-        </div>
-      ` : ''}
-    `;
-  }
-
-  function cancelBooking(idx){
-    const db = getDB();
-    if(!db[idx]) return;
-    db[idx].status = 'ملغي من الإدارة ❌';
-    saveDB(db);
-    alert('تم إلغاء الطلب وإبلاغ العميل والكابتن');
-    render();
-  }
-
+/* ===================== LOGIN ===================== */
+function login(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pin=document.getElementById('loginPin').value.trim();
+  if(email!==admin.email || pin!=='1234'){ alert('❌ بيانات الدخول غير صحيحة (تجريبي: admin@ride.sa / 1234)'); return; }
+  admin.mfaCode=String(Math.floor(100000+Math.random()*900000));
+  alert('🔐 رمز التحقق الثنائي (MFA): '+admin.mfaCode);
+  document.getElementById('mfaStep').style.display='block';
+  document.getElementById('mfaInput').focus();
+}
+function verifyMFA(){
+  const v=document.getElementById('mfaInput').value.trim();
+  if(v!==admin.mfaCode){ alert('❌ رمز MFA غير صحيح'); return; }
+  admin.loggedIn=true; saveAdmin(admin);
+  addAudit('تسجيل دخول عبر MFA');
   render();
-  setInterval(render, 2000);
+}
+function logout(){ admin.loggedIn=false; saveAdmin(admin); render(); }
+
+/* ===================== HELPERS ===================== */
+function fmtNum(n){ return (n||0).toLocaleString('ar-SA') }
+function calcComm(p){ return Math.round((p||0)*(admin.settings.commission/100)) }
+function calcVat(p){ return Math.round((p||0) - (p||0)/(1+admin.settings.vat/100)) }
+function calcNet(p){ return Math.round((p||0)*(1-admin.settings.commission/100)) }
+
+/* ===================== ACTIONS ===================== */
+function cancelBooking(id,mode){
+  const db=getDB(), b=db.find(x=>x.id===id); if(!b) return;
+  let text='ملغي من الإدارة';
+  if(mode==='full') text='ملغي — استرداد كامل';
+  if(mode==='half') text='ملغي — استرداد نصف';
+  if(mode==='none') text='ملغي — بدون استرداد';
+  b.status=text; saveDB(db);
+  addAudit('ألغى الحجز '+id+' ('+text+')');
+  render();
+}
+function resolveDispute(id,action){
+  const d=admin.disputes.find(x=>x.id===id); if(!d) return;
+  const actions={full:'محلول — استرداد كامل',half:'محلول — استرداد نصف',none:'محلول — بدون استرداد',penalize:'محلول — خفض أولوية الكابتن'};
+  d.status=actions[action];
+  saveAdmin(admin);
+  addAudit('حل النزاع '+id+' — '+actions[action]);
+  render();
+}
+function toggleDriverSuspend(id){
+  const d=admin.drivers.find(x=>x.id===id); if(!d) return;
+  d.suspended=!d.suspended; d.status=d.suspended?'موقوف':'نشط';
+  saveAdmin(admin);
+  addAudit((d.suspended?'علّق':'رفع تعليق')+' الكابتن '+d.name);
+  render();
+}
+function adjustPriority(id){
+  const d=admin.drivers.find(x=>x.id===id); if(!d) return;
+  const v=prompt('الأولوية الجديدة (1-10):',d.priority);
+  if(!v) return;
+  d.priority=Number(v); saveAdmin(admin);
+  addAudit('عدّل أولوية '+d.name+' إلى #'+d.priority);
+  render();
+}
+function toggleClientBlock(id){
+  const c=admin.clients.find(x=>x.id===id); if(!c) return;
+  c.blocked=!c.blocked; saveAdmin(admin);
+  addAudit((c.blocked?'حظر':'رفع حظر')+' العميل '+c.name);
+  render();
+}
+function approveKYC(id){
+  const k=admin.kycQueue.find(x=>x.id===id); if(!k) return;
+  const d=admin.drivers.find(x=>x.name===k.name); if(d){d.verified=true; d.status='نشط'}
+  admin.kycQueue=admin.kycQueue.filter(x=>x.id!==id);
+  saveAdmin(admin); addAudit('وافق على توثيق '+k.name); render();
+}
+function rejectKYC(id){
+  const k=admin.kycQueue.find(x=>x.id===id); if(!k) return;
+  if(!confirm('رفض توثيق '+k.name+'؟')) return;
+  admin.kycQueue=admin.kycQueue.filter(x=>x.id!==id);
+  saveAdmin(admin); addAudit('رفض توثيق '+k.name); render();
+}
+function approvePayout(id){
+  const p=admin.payouts.find(x=>x.id===id); if(!p) return;
+  p.status='تم التحويل ✅'; saveAdmin(admin);
+  addAudit('وافق على تحويل '+p.amount+' ر.س لـ '+p.driver); render();
+}
+function approveAllPayouts(){
+  admin.payouts.forEach(p=>{if(p.status==='بانتظار الموافقة')p.status='تم التحويل ✅'});
+  saveAdmin(admin); addAudit('وافق على جميع التحويلات المعلقة'); render();
+}
+function addRoute(){
+  const f=document.getElementById('rFrom').value.trim(), t=document.getElementById('rTo').value.trim();
+  const p3=Number(document.getElementById('rP3').value||0), p7=Number(document.getElementById('rP7').value||0), p9=Number(document.getElementById('rP9').value||0);
+  const dist=Number(document.getElementById('rDist').value||0), dur=Number(document.getElementById('rDur').value||0);
+  if(!f||!t||!p3){ alert('املأ الحقول'); return; }
+  admin.routes.push({id:Date.now(),from:f,to:t,price3:p3,price7:p7,price9:p9,active:true,demand:'جديد',distance:dist,duration:dur});
+  saveAdmin(admin); addAudit('أضاف وجهة '+f+' → '+t); render();
+}
+function toggleRoute(id){
+  const r=admin.routes.find(x=>x.id===id); if(!r) return;
+  r.active=!r.active; saveAdmin(admin);
+  addAudit((r.active?'فعّل':'عطّل')+' الوجهة'); render();
+}
+function deleteRoute(id){
+  if(!confirm('حذف؟')) return;
+  admin.routes=admin.routes.filter(x=>x.id!==id);
+  saveAdmin(admin); addAudit('حذف وجهة'); render();
+}
+function addStation(){
+  const n=document.getElementById('stName').value.trim(), c=document.getElementById('stCity').value.trim();
+  const h=document.getElementById('stHours').value.trim(), cap=Number(document.getElementById('stCap').value||0);
+  if(!n||!c){ alert('املأ الحقول'); return; }
+  admin.stations.push({id:Date.now(),name:n,city:c,hours:h||'06:00-23:00',active:true,capacity:cap});
+  saveAdmin(admin); addAudit('أضاف محطة: '+n); render();
+}
+function toggleStation(id){
+  const s=admin.stations.find(x=>x.id===id); if(!s) return;
+  s.active=!s.active; saveAdmin(admin);
+  addAudit((s.active?'فعّل':'عطّل')+' المحطة'); render();
+}
+function addCoupon(){
+  const code=document.getElementById('cCode').value.trim().toUpperCase();
+  const type=document.getElementById('cType').value;
+  const value=Number(document.getElementById('cValue').value||0);
+  const limit=Number(document.getElementById('cLimit').value||100);
+  if(!code||!value){ alert('املأ الحقول'); return; }
+  admin.coupons.push({code,type,value,active:true,uses:0,limit});
+  saveAdmin(admin); addAudit('أنشأ كوبون '+code); render();
+}
+function toggleCoupon(code){
+  const c=admin.coupons.find(x=>x.code===code); if(!c) return;
+  c.active=!c.active; saveAdmin(admin);
+  addAudit((c.active?'فعّل':'عطّل')+' الكوبون '+code); render();
+}
+function deleteCoupon(code){
+  if(!confirm('حذف الكوبون؟')) return;
+  admin.coupons=admin.coupons.filter(x=>x.code!==code);
+  saveAdmin(admin); addAudit('حذف كوبون '+code); render();
+}
+function updateSurge(id){
+  const s=admin.surge.find(x=>x.id===id); if(!s) return;
+  s.active=!s.active; saveAdmin(admin);
+  addAudit('تعديل تسعير ديناميكي: '+s.route+' عامل '+s.factor); render();
+}
+function sendBroadcast(){
+  const t=document.getElementById('bTitle').value.trim();
+  const m=document.getElementById('bMessage').value.trim();
+  const a=document.getElementById('bAudience').value;
+  if(!t||!m){ alert('املأ الحقول'); return; }
+  admin.broadcasts.unshift({id:Date.now(),title:t,message:m,audience:a,date:'الآن',sent:120,delivered:120,opened:0});
+  saveAdmin(admin);
+  try{
+    const push=(k)=>{const arr=JSON.parse(localStorage.getItem(k)||'[]'); arr.unshift({txt:'📢 '+t+' — '+m,time:new Date().toLocaleTimeString('ar-SA'),read:false}); localStorage.setItem(k,JSON.stringify(arr.slice(0,20)))};
+    if(a==='العملاء'||a==='الجميع')push('client_notifs');
+    if(a==='الكباتن'||a==='الجميع')push('driver_notifs');
+  }catch(e){}
+  addAudit('أرسل إشعار جماعي: '+t); render();
+}
+function sendFromTemplate(id){
+  const tpl=admin.templates.find(x=>x.id===id); if(!tpl) return;
+  alert('📤 تم إرسال قالب "'+tpl.name+'" للعملاء المستهدفين');
+  addAudit('أرسل قالب: '+tpl.name);
+}
+function addTemplate(){
+  const n=document.getElementById('tplName').value.trim();
+  const b=document.getElementById('tplBody').value.trim();
+  const t=document.getElementById('tplType').value;
+  if(!n||!b){ alert('املأ الحقول'); return; }
+  admin.templates.push({id:Date.now(),name:n,body:b,type:t});
+  saveAdmin(admin); addAudit('أضاف قالب: '+n); render();
+}
+function completeParcel(id){
+  const code=document.getElementById('pcode-'+id)?.value.trim();
+  const db=getDB(), b=db.find(x=>x.id===id); if(!b) return;
+  if(code!==b.code){ alert('❌ الكود غير صحيح'); return; }
+  b.status='تم التسليم ✅'; saveDB(db);
+  addAudit('أكّد تسليم الطرد '+id); render();
+}
+function sendEmergencyBroadcast(){
+  if(!confirm('إرسال تنبيه طارئ لجميع الكباتن؟')) return;
+  try{
+    const arr=JSON.parse(localStorage.getItem('driver_notifs')||'[]');
+    arr.unshift({txt:'🚨 تنبيه طارئ من الإدارة — راجع التطبيق فوراً',time:new Date().toLocaleTimeString('ar-SA'),read:false});
+    localStorage.setItem('driver_notifs',JSON.stringify(arr.slice(0,20)));
+  }catch(e){}
+  addAudit('أرسل تنبيه طارئ للجميع'); alert('✅ تم');
+}
+function respondSOS(id){
+  const e=admin.emergencyAlerts.find(x=>x.id===id); if(!e) return;
+  e.status='تمت الاستجابة ✅'; saveAdmin(admin);
+  addAudit('استجاب لـ SOS من '+e.driver); render();
+}
+function replyTicket(id){
+  const t=admin.supportTickets.find(x=>x.id===id); if(!t) return;
+  const reply=prompt('الرد:','تم الحل');
+  if(!reply) return;
+  t.status='مغلق ✅'; saveAdmin(admin);
+  addAudit('أغلق تذكرة '+id); render();
+}
+function handlePDPL(id,action){
+  const p=admin.pdplRequests.find(x=>x.id===id); if(!p) return;
+  p.status=action==='approve'?'مكتمل ✅':'مرفوض'; saveAdmin(admin);
+  addAudit((action==='approve'?'نفّذ':'رفض')+' طلب PDPL'); render();
+}
+function handleFraud(id,action){
+  const f=admin.fraud.find(x=>x.id===id); if(!f) return;
+  f.status=action==='block'?'تم الحظر':action==='dismiss'?'تم التجاهل':'قيد التحقيق';
+  saveAdmin(admin); addAudit('تعامل مع احتيال '+id); render();
+}
+function saveSettings(){
+  admin.settings.commission=Number(document.getElementById('sComm').value||13);
+  admin.settings.vat=Number(document.getElementById('sVat').value||15);
+  admin.settings.vatNumber=document.getElementById('sVatNum').value;
+  admin.settings.appName=document.getElementById('sApp').value;
+  admin.settings.payoutDay=document.getElementById('sPayout').value;
+  admin.settings.supportPhone=document.getElementById('sPhone').value;
+  admin.settings.minAppVersion=document.getElementById('sMinVer').value;
+  saveAdmin(admin); addAudit('حدّث الإعدادات'); alert('✅ تم الحفظ'); render();
+}
+function resetAll(){
+  if(!confirm('⚠️ سيتم حذف كل البيانات. متأكد؟')) return;
+  ['ride_bookings','admin_state','client_notifs','driver_notifs','driver_state'].forEach(k=>localStorage.removeItem(k));
+  admin=getAdmin(); alert('تمت إعادة التهيئة'); location.reload();
+}
+function exportBackup(){
+  const data={bookings:getDB(),admin,clientNotifs:JSON.parse(localStorage.getItem('client_notifs')||'[]'),driverNotifs:JSON.parse(localStorage.getItem('driver_notifs')||'[]'),driverState:JSON.parse(localStorage.getItem('driver_state')||'{}')};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download='ride-backup-'+Date.now()+'.json'; a.click();
+  URL.revokeObjectURL(url); addAudit('تصدير نسخة احتياطية');
+}
+function exportCSV(rows,filename){
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+}
+function exportBookingsCSV(){
+  const db=getDB(); const rows=[['ID','Type','Client','Phone','From','To','Price','Commission','VAT','Net','Status','Driver','Date']];
+  db.forEach(b=>{const p=Number(b.price)||0; rows.push([b.id,b.type,b.clientName,b.clientPhone,b.from,b.to,p,calcComm(p),calcVat(p),calcNet(p),b.status,b.driver||'',b.date||''])});
+  exportCSV(rows,'bookings-'+Date.now()+'.csv'); addAudit('صدّر CSV الحجوزات');
+}
+function exportFinanceCSV(){
+  const db=getDB(); const rows=[['ID','Total','Commission','VAT','Net','Date']];
+  db.forEach(b=>{const p=Number(b.price)||0; rows.push([b.id,p,calcComm(p),calcVat(p),calcNet(p),b.date||''])});
+  exportCSV(rows,'finance-'+Date.now()+'.csv'); addAudit('صدّر CSV المالية');
+}
+function exportVATReport(){
+  const db=getDB();
+  const rows=[['الرقم الضريبي',admin.settings.vatNumber],['الفترة','الربع الحالي'],['عدد الفواتير',db.length],['المبيعات الخاضعة للضريبة',Math.round(db.reduce((s,b)=>s+(Number(b.price)||0)/1.15,0))],['ضريبة المخرجات',Math.round(db.reduce((s,b)=>s+calcVat(b.price),0))],['ضريبة المدخلات',0],['صافي الضريبة المستحقة',Math.round(db.reduce((s,b)=>s+calcVat(b.price),0))]];
+  exportCSV(rows,'vat-report-'+Date.now()+'.csv'); addAudit('صدّر تقرير الضريبة');
+}
+function addUser(){
+  const n=document.getElementById('uName').value.trim();
+  const e=document.getElementById('uEmail').value.trim();
+  const r=document.getElementById('uRole').value;
+  if(!n||!e){ alert('املأ الحقول'); return; }
+  admin.users.push({id:Date.now(),name:n,email:e,role:r,status:'نشط',lastLogin:'-'});
+  saveAdmin(admin); addAudit('أضاف مستخدم '+e+' ('+r+')'); render();
+}
+function toggleUserStatus(id){
+  const u=admin.users.find(x=>x.id===id); if(!u) return;
+  u.status=u.status==='نشط'?'موقوف':'نشط'; saveAdmin(admin);
+  addAudit((u.status==='نشط'?'فعّل':'أوقف')+' المستخدم '+u.email); render();
+}
+function toggleFeature(id){
+  const f=admin.features.find(x=>x.id===id); if(!f) return;
+  f.enabled=!f.enabled; saveAdmin(admin);
+  addAudit((f.enabled?'فعّل':'عطّل')+' ميزة '+f.name); render();
+}
+function updateRollout(id,val){
+  const f=admin.features.find(x=>x.id===id); if(!f) return;
+  f.rollout=Number(val); saveAdmin(admin); render();
+}
+function addVersion(){
+  const p=document.getElementById('vPlatform').value;
+  const v=document.getElementById('vVersion').value.trim();
+  const m=document.getElementById('vMandatory').checked;
+  if(!v){ alert('أدخل رقم الإصدار'); return; }
+  admin.versions.unshift({id:Date.now(),platform:p,version:v,mandatory:m,released:new Date().toISOString().slice(0,10),downloads:0});
+  saveAdmin(admin); addAudit('أصدر نسخة '+p+' '+v); render();
+}
+function toggleMandatory(id){
+  const v=admin.versions.find(x=>x.id===id); if(!v) return;
+  v.mandatory=!v.mandatory; saveAdmin(admin);
+  addAudit((v.mandatory?'فرض':'ألغى فرض')+' النسخة '+v.version); render();
+}
+function addContent(){
+  const type=document.getElementById('ctType').value;
+  const title=document.getElementById('ctTitle').value.trim();
+  const body=document.getElementById('ctBody').value.trim();
+  if(!title||!body){ alert('املأ الحقول'); return; }
+  admin.content.push({id:Date.now(),type,title,body,status:'منشور'});
+  saveAdmin(admin); addAudit('أضاف محتوى '+type+': '+title); render();
+}
+function deleteContent(id){
+  if(!confirm('حذف المحتوى؟')) return;
+  admin.content=admin.content.filter(x=>x.id!==id);
+  saveAdmin(admin); addAudit('حذف محتوى'); render();
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  const app=document.getElementById('app');
+  if(!admin.loggedIn){
+    app.innerHTML=`
+      <div class="login-wrap">
+        <div class="login-card">
+          <h1>🛠️ لوحة الإدارة</h1>
+          <p>${admin.settings.appName} — نسخة V4</p>
+          <label>البريد الإلكتروني:</label>
+          <input class="input" id="loginEmail" value="admin@ride.sa">
+          <label>PIN الدخول:</label>
+          <input class="input" id="loginPin" type="password" placeholder="1234">
+          <button class="btn" style="width:100%;padding:12px" onclick="login()">دخول</button>
+          <div id="mfaStep" style="display:none;margin-top:10px">
+            <label>رمز MFA:</label>
+            <input class="input" id="mfaInput" maxlength="6" placeholder="------">
+            <button class="btn" style="width:100%;padding:12px" onclick="verifyMFA()">تحقق</button>
+          </div>
+          <p style="font-size:11px;color:#888;margin-top:10px;text-align:center">تجريبي: admin@ride.sa / 1234</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const db=getDB();
+  const totalPrice=db.reduce((s,b)=>s+(Number(b.price)||0),0);
+  const commission=Math.round(totalPrice*(admin.settings.commission/100));
+  const vatTotal=Math.round(totalPrice-totalPrice/(1+admin.settings.vat/100));
+  const netDrivers=Math.round(totalPrice*(1-admin.settings.commission/100));
+
+  app.innerHTML=`
+    <div class="topbar">
+      <a href="index.html">‹ البوابة</a>
+      <span style="font-size:14px;font-weight:bold">🛠️ لوحة الإدارة</span>
+      <button onclick="logout()">خروج</button>
+    </div>
+    <div class="tabs">${TABS.map(t=>`<button class="tab ${tab===t.id?'active':''}" onclick="tab='${t.id}'; render();">${t.label}</button>`).join('')}</div>
+    <div class="content" id="content"></div>`;
+
+  const c=document.getElementById('content');
+
+  // ============ 1. DASHBOARD ============
+  if(tab==='dashboard'){
+    const pending=db.filter(b=>b.status.includes('موجه')||b.status.includes('مقبول')).length;
+    const onlineDrivers=admin.drivers.filter(d=>d.status==='نشط').length;
+    c.innerHTML=`
+      <div class="grid2">
+        <div class="stat"><p>📋 الحجوزات</p><h2>${db.length}</h2><small>إجمالي</small></div>
+        <div class="stat"><p>💰 الإيراد</p><h2>${fmtNum(Math.round(totalPrice))}</h2><small>ريال</small></div>
+        <div class="stat"><p>📊 عمولة ${admin.settings.commission}%</p><h2>${fmtNum(commission)}</h2><small>ريال</small></div>
+        <div class="stat"><p>🧾 الضريبة ${admin.settings.vat}%</p><h2>${fmtNum(vatTotal)}</h2><small>ريال</small></div>
+        <div class="stat"><p>👤 كباتن نشطون</p><h2>${onlineDrivers}</h2></div>
+        <div class="stat"><p>⚖️ نزاعات</p><h2>${admin.disputes.filter(d=>d.status==='مفتوح').length}</h2></div>
+        <div class="stat red"><p>🚨 طوارئ SOS</p><h2>${admin.emergencyAlerts.filter(e=>e.status==='مفتوح').length}</h2></div>
+        <div class="stat orange"><p>🔍 احتيال</p><h2>${admin.fraud.filter(f=>f.status==='قيد المراجعة').length}</h2></div>
+      </div>
+
+      <div class="card">
+        <h3>🔔 التنبيهات العاجلة</h3>
+        ${admin.emergencyAlerts.filter(e=>e.status==='مفتوح').map(e=>`<div class="row"><span>🚨 ${e.driver} — ${e.location}</span><button class="btn btn-danger btn-sm" onclick="tab='emergency';render();">عرض</button></div>`).join('')}
+        ${admin.fraud.filter(f=>f.status==='قيد المراجعة').map(f=>`<div class="row"><span>🔍 ${f.type} — ${f.client}</span><button class="btn btn-warn btn-sm" onclick="tab='fraud';render();">عرض</button></div>`).join('')}
+        ${admin.kycQueue.length?`<div class="row"><span>📄 ${admin.kycQueue.length} KYC جديد</span><button class="btn btn-blue btn-sm" onclick="tab='kyc';render();">عرض</button></div>`:''}
+        ${admin.pdplRequests.filter(p=>p.status==='قيد المعالجة').length?`<div class="row"><span>🛡️ ${admin.pdplRequests.filter(p=>p.status==='قيد المعالجة').length} طلب PDPL</span><button class="btn btn-warn btn-sm" onclick="tab='compliance';render();">عرض</button></div>`:''}
+      </div>
+
+      <div class="card">
+        <h3>📊 مؤشرات الأداء</h3>
+        <div class="row"><span>معدل القبول</span><b>95%</b></div>
+        <div class="row"><span>معدل الإلغاء</span><b>5%</b></div>
+        <div class="row"><span>رضا العملاء (NPS)</span><b>72</b></div>
+        <div class="row"><span>متوسط التقييم</span><b>⭐ 4.7</b></div>
+        <div class="row"><span>الالتزام بالمواعيد</span><b>98%</b></div>
+      </div>
+
+      <div class="card">
+        <h3>⚡ إجراءات سريعة</h3>
+        <div class="grid2">
+          <button class="btn btn-sec" onclick="tab='broadcast';render();">📢 إشعار جماعي</button>
+          <button class="btn btn-sec" onclick="tab='coupons';render();">🎟️ كوبون</button>
+          <button class="btn btn-sec" onclick="tab='routes';render();">🗺️ وجهة</button>
+          <button class="btn btn-sec" onclick="tab='reports';render();">📄 تقارير</button>
+        </div>
+      </div>`;
+  }
+
+  // ============ 2. BOOKINGS ============
+  else if(tab==='bookings'){
+    const filters={'الكل':db,'موجه':db.filter(b=>b.status.includes('موجه')),'مقبول':db.filter(b=>b.status.includes('مقبول')),'في الطريق':db.filter(b=>b.status.includes('في الطريق')),'مكتمل':db.filter(b=>b.status.includes('تم التسليم')),'ملغي':db.filter(b=>b.status.includes('ملغي')),'طرود':db.filter(b=>b.type==='طرد')};
+    const list=filters[bookingsFilter]||db;
+    c.innerHTML=`
+      <div class="filter-row">${Object.keys(filters).map(f=>`<span class="chip ${bookingsFilter===f?'active':''}" onclick="bookingsFilter='${f}';render();">${f} (${filters[f].length})</span>`).join('')}</div>
+      ${list.length===0?'<div class="card empty">لا توجد حجوزات</div>':list.map(b=>`
+        <div class="card">
+          <div class="row"><b>${b.id} — ${b.type||''}</b><span class="badge ${b.status?.includes('ملغي')?'badge-red':b.status?.includes('تم')?'badge-blue':'badge-warn'}">${b.status||''}</span></div>
+          <p style="font-size:12px">👤 ${b.clientName||'-'} · 📱 ${b.clientPhone||'-'}</p>
+          <p style="font-size:12px">🆔 ${b.clientId||'-'}</p>
+          <p style="font-size:12px">📍 ${b.from||''} → ${b.to||''}</p>
+          <p style="font-size:12px">📌 ${b.pickup||''}</p>
+          <p style="font-size:12px">📋 ${b.details||''}</p>
+          <div class="row"><span>الإجمالي:</span><b>${b.price||0} ر.س</b></div>
+          <div class="row"><span>العمولة:</span><span>${calcComm(b.price)} ر.س</span></div>
+          <div class="row"><span>الضريبة:</span><span>${calcVat(b.price)} ر.س</span></div>
+          <div class="row"><span>صافي للكابتن:</span><span>${calcNet(b.price)} ر.س</span></div>
+          <p style="font-size:11px;color:#888">🕒 ${b.date||''}</p>
+          ${!b.status?.includes('ملغي')&&!b.status?.includes('تم')?`<div style="margin-top:8px">
+            <button class="btn btn-danger btn-sm" onclick="cancelBooking('${b.id}','full')">إلغاء (استرداد كامل)</button>
+            <button class="btn btn-warn btn-sm" onclick="cancelBooking('${b.id}','half')">استرداد نصف</button>
+            <button class="btn btn-sec btn-sm" onclick="cancelBooking('${b.id}','none')">بدون استرداد</button>
+          </div>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 3. DRIVERS ============
+  else if(tab==='drivers'){
+    c.innerHTML=`
+      <div class="card"><h3>👤 الكباتن (${admin.drivers.length})</h3></div>
+      ${admin.drivers.map(d=>`
+        <div class="card">
+          <div class="row"><b>${d.name}</b><span class="badge ${d.suspended?'badge-red':d.verified?'':'badge-warn'}">${d.status}</span></div>
+          <p style="font-size:12px">📱 ${d.phone} · 🪪 ${d.plate}</p>
+          <p style="font-size:12px">🚙 ${d.vehicleType} مقاعد · ⭐ ${d.rating} · 🎯 ${d.trips} رحلة</p>
+          <p style="font-size:12px">📊 معدل القبول: ${d.acceptance}% · الإلغاء: ${d.cancelRate}%</p>
+          <p style="font-size:12px">💰 أرباح الأسبوع: ${d.weeklyEarnings} ر.س</p>
+          <p style="font-size:12px">🏆 الأولوية: #${d.priority}</p>
+          <div style="margin-top:8px">
+            <button class="btn btn-sm ${d.suspended?'btn':'btn-danger'}" onclick="toggleDriverSuspend(${d.id})">${d.suspended?'رفع التعليق':'تعليق'}</button>
+            <button class="btn btn-warn btn-sm" onclick="adjustPriority(${d.id})">تعديل الأولوية</button>
+            <button class="btn btn-sec btn-sm" onclick="alert('📞 اتصال')">اتصال</button>
+          </div>
+        </div>`).join('')}`;
+  }
+
+  // ============ 4. CLIENTS (with segmentation) ============
+  else if(tab==='clients'){
+    const segs=['VIP','عادي','جديد'];
+    c.innerHTML=`
+      <div class="card"><h3>👥 تجزئة العملاء</h3>
+        <div class="grid2">
+          ${segs.map(s=>`<div class="stat"><p>${s}</p><h2>${admin.clients.filter(c=>c.segment===s).length}</h2></div>`).join('')}
+          <div class="stat"><p>إجمالي الإنفاق</p><h2>${fmtNum(admin.clients.reduce((s,c)=>s+c.totalSpent,0))}</h2><small>ريال</small></div>
+        </div>
+      </div>
+      ${admin.clients.map(cl=>`
+        <div class="card">
+          <div class="row"><b>${cl.name}</b><span class="badge ${cl.segment==='VIP'?'badge-gold':cl.segment==='جديد'?'badge-blue':''}">${cl.segment}</span></div>
+          <p style="font-size:12px">📱 ${cl.phone} · 🆔 ${cl.idNumber}</p>
+          <p style="font-size:12px">🎯 ${cl.trips} رحلة · ⭐ ${cl.rating} · 💰 ${cl.totalSpent} ر.س</p>
+          <button class="btn btn-sm ${cl.blocked?'btn':'btn-danger'}" onclick="toggleClientBlock(${cl.id})">${cl.blocked?'رفع الحظر':'حظر'}</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 5. PARCELS ============
+  else if(tab==='parcels'){
+    const parcels=db.filter(b=>b.type==='طرد');
+    c.innerHTML=`<div class="card"><h3>📦 الطرود (${parcels.length})</h3></div>
+      ${parcels.length===0?'<div class="card empty">لا توجد طرود</div>':parcels.map(p=>`
+        <div class="card">
+          <div class="row"><b>${p.id}</b><span class="badge ${p.status?.includes('تم')?'badge-blue':'badge-warn'}">${p.status||''}</span></div>
+          <p style="font-size:12px">👤 ${p.clientName} · 📱 ${p.clientPhone}</p>
+          <p style="font-size:12px">📍 ${p.from} → ${p.to}</p>
+          <p style="font-size:12px">📋 ${p.details||''}</p>
+          <p style="font-size:12px">🔐 الكود: <b>${p.code||'-'}</b></p>
+          ${!p.status?.includes('تم')?`<input class="input" id="pcode-${p.id}" maxlength="6" placeholder="كود التسليم">
+            <button class="btn btn-sm" onclick="completeParcel('${p.id}')">تأكيد التسليم</button>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 6. FINANCE ============
+  else if(tab==='finance'){
+    const pendingPayouts=admin.payouts.filter(p=>p.status==='بانتظار الموافقة');
+    c.innerHTML=`
+      <div class="grid2">
+        <div class="stat"><p>الإيراد الإجمالي</p><h2>${fmtNum(Math.round(totalPrice))}</h2><small>ر.س</small></div>
+        <div class="stat"><p>عمولة المنصة</p><h2>${fmtNum(commission)}</h2><small>${admin.settings.commission}%</small></div>
+        <div class="stat"><p>ضريبة 15%</p><h2>${fmtNum(vatTotal)}</h2></div>
+        <div class="stat"><p>صافي للكباتن</p><h2>${fmtNum(netDrivers)}</h2></div>
+      </div>
+      <div class="card">
+        <h3>💳 التحويلات المعلقة (${pendingPayouts.length})</h3>
+        ${pendingPayouts.length===0?'<p style="font-size:12px;color:#666">لا توجد طلبات</p>':pendingPayouts.map(p=>`
+          <div class="row"><span>${p.id} — ${p.driver} · ${p.amount} ر.س</span><button class="btn btn-sm" onclick="approvePayout('${p.id}')">موافقة</button></div>
+        `).join('')}
+        ${pendingPayouts.length>1?`<button class="btn btn-sec" style="margin-top:8px" onclick="approveAllPayouts()">موافقة على الكل</button>`:''}
+      </div>
+      <div class="card">
+        <h3>🧾 ZATCA</h3>
+        <p style="font-size:12px">الرقم الضريبي: ${admin.settings.vatNumber}</p>
+        <button class="btn btn-sec" onclick="exportFinanceCSV()">تصدير CSV</button>
+      </div>`;
+  }
+
+  // ============ 7. DISPUTES ============
+  else if(tab==='disputes'){
+    c.innerHTML=`<div class="card"><h3>⚖️ النزاعات (${admin.disputes.length})</h3></div>
+      ${admin.disputes.map(d=>`
+        <div class="card">
+          <div class="row"><b>${d.id}</b><span class="badge ${d.status==='مفتوح'?'badge-red':'badge'}">${d.status}</span></div>
+          <p style="font-size:12px">📋 ${d.booking} · 👤 ${d.client} · 🚗 ${d.driver}</p>
+          <p style="font-size:12px">💬 ${d.reason}</p>
+          <p style="font-size:12px">📎 الدلائل: ${(d.evidence||[]).join(', ')}</p>
+          <p style="font-size:11px;color:#888">🕒 ${d.date}</p>
+          ${d.status==='مفتوح'||d.status==='قيد المعالجة'?`<div style="margin-top:8px">
+            <button class="btn btn-sm" onclick="resolveDispute('${d.id}','full')">استرداد كامل</button>
+            <button class="btn btn-warn btn-sm" onclick="resolveDispute('${d.id}','half')">نصف</button>
+            <button class="btn btn-sec btn-sm" onclick="resolveDispute('${d.id}','none')">بدون</button>
+            <button class="btn btn-danger btn-sm" onclick="resolveDispute('${d.id}','penalize')">معاقبة الكابتن</button>
+          </div>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 8. ROUTES ============
+  else if(tab==='routes'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>🗺️ إضافة وجهة</h3>
+        <label>من:</label><input class="input" id="rFrom">
+        <label>إلى:</label><input class="input" id="rTo">
+        <label>المسافة (كم):</label><input class="input" id="rDist" type="number">
+        <label>المدة (دقيقة):</label><input class="input" id="rDur" type="number">
+        <label>سعر 3 مقاعد:</label><input class="input" id="rP3" type="number">
+        <label>سعر 7 مقاعد:</label><input class="input" id="rP7" type="number">
+        <label>سعر 9 مقاعد:</label><input class="input" id="rP9" type="number">
+        <button class="btn" onclick="addRoute()">+ إضافة</button>
+      </div>
+      ${admin.routes.map(r=>`
+        <div class="card">
+          <div class="row"><b>${r.from} → ${r.to}</b><span class="badge ${r.active?'badge':'badge-gray'}">${r.active?'نشط':'معطل'}</span></div>
+          <p style="font-size:12px">💰 3:${r.price3} · 7:${r.price7} · 9:${r.price9}</p>
+          <p style="font-size:12px">📏 ${r.distance} كم · ⏱️ ${r.duration} د · 📊 ${r.demand}</p>
+          <div style="margin-top:6px">
+            <button class="btn btn-sm ${r.active?'btn-danger':'btn'}" onclick="toggleRoute(${r.id})">${r.active?'تعطيل':'تفعيل'}</button>
+            <button class="btn btn-sec btn-sm" onclick="deleteRoute(${r.id})">حذف</button>
+          </div>
+        </div>`).join('')}`;
+  }
+
+  // ============ 9. STATIONS ============
+  else if(tab==='stations'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>🏢 إضافة محطة</h3>
+        <label>الاسم:</label><input class="input" id="stName">
+        <label>المدينة:</label><input class="input" id="stCity">
+        <label>ساعات العمل:</label><input class="input" id="stHours" placeholder="08:00-22:00">
+        <label>السعة:</label><input class="input" id="stCap" type="number">
+        <button class="btn" onclick="addStation()">+ إضافة</button>
+      </div>
+      ${admin.stations.map(s=>`
+        <div class="card">
+          <div class="row"><b>${s.name} — ${s.city}</b><span class="badge ${s.active?'badge':'badge-gray'}">${s.active?'نشط':'معطل'}</span></div>
+          <p style="font-size:12px">🕒 ${s.hours} · 👥 سعة: ${s.capacity||'-'}</p>
+          <button class="btn btn-sm ${s.active?'btn-danger':'btn'}" onclick="toggleStation(${s.id})">${s.active?'تعطيل':'تفعيل'}</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 10. PRICING (SURGE) ============
+  else if(tab==='pricing'){
+    c.innerHTML=`
+      <div class="card"><h3>💵 التسعير الديناميكي (Surge)</h3>
+        <p style="font-size:12px;color:#666">رفع/خفض الأسعار حسب الذروة</p>
+      </div>
+      ${admin.surge.map(s=>`
+        <div class="card">
+          <div class="row"><b>${s.route}</b><span class="badge ${s.active?'badge-warn':'badge-gray'}">${s.active?'مفعّل':'طبيعي'}</span></div>
+          <p style="font-size:12px">📊 عامل التسعير: ×${s.factor}</p>
+          <p style="font-size:12px">💬 السبب: ${s.reason}</p>
+          <button class="btn btn-sm ${s.active?'btn-danger':'btn-warn'}" onclick="updateSurge(${s.id})">${s.active?'إلغاء Surge':'تفعيل Surge'}</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 11. COUPONS ============
+  else if(tab==='coupons'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>🎟️ إنشاء كوبون</h3>
+        <label>الكود:</label><input class="input" id="cCode" placeholder="SAVE20">
+        <label>النوع:</label><select class="input" id="cType"><option value="percent">نسبة %</option><option value="fixed">ثابت</option></select>
+        <label>القيمة:</label><input class="input" id="cValue" type="number">
+        <label>حد الاستخدام:</label><input class="input" id="cLimit" type="number" value="100">
+        <button class="btn" onclick="addCoupon()">+ إنشاء</button>
+      </div>
+      ${admin.coupons.map(cp=>`
+        <div class="card">
+          <div class="row"><b>${cp.code}</b><span class="badge ${cp.active?'badge':'badge-gray'}">${cp.active?'نشط':'معطل'}</span></div>
+          <p style="font-size:12px">النوع: ${cp.type==='percent'?'%':'ثابت'} · القيمة: ${cp.value}</p>
+          <p style="font-size:12px">الاستخدام: ${cp.uses}/${cp.limit}</p>
+          <button class="btn btn-sm ${cp.active?'btn-danger':'btn'}" onclick="toggleCoupon('${cp.code}')">${cp.active?'تعطيل':'تفعيل'}</button>
+          <button class="btn btn-sec btn-sm" onclick="deleteCoupon('${cp.code}')">حذف</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 12. BROADCAST ============
+  else if(tab==='broadcast'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>📢 إشعار جماعي</h3>
+        <label>العنوان:</label><input class="input" id="bTitle">
+        <label>الرسالة:</label><textarea class="input" id="bMessage" rows="3"></textarea>
+        <label>الجمهور:</label><select class="input" id="bAudience"><option>العملاء</option><option>الكباتن</option><option>الجميع</option></select>
+        <button class="btn" onclick="sendBroadcast()">إرسال</button>
+      </div>
+      <div class="card">
+        <h3>📋 السجل</h3>
+        ${admin.broadcasts.map(b=>`
+          <div class="item">
+            <div class="row"><b>${b.title}</b><span class="badge">${b.audience}</span></div>
+            <p style="font-size:12px">${b.message}</p>
+            <p style="font-size:11px;color:#888">${b.date} · أُرسل:${b.sent} · وصل:${b.delivered} · فُتح:${b.opened}</p>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ============ 13. TEMPLATES ============
+  else if(tab==='templates'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>📝 إضافة قالب</h3>
+        <label>الاسم:</label><input class="input" id="tplName">
+        <label>النص:</label><textarea class="input" id="tplBody" rows="3"></textarea>
+        <label>النوع:</label><select class="input" id="tplType"><option>SMS</option><option>Push</option><option>WhatsApp</option></select>
+        <button class="btn" onclick="addTemplate()">+ إضافة</button>
+      </div>
+      ${admin.templates.map(t=>`
+        <div class="card">
+          <div class="row"><b>${t.name}</b><span class="badge">${t.type}</span></div>
+          <p style="font-size:12px">${t.body}</p>
+          <button class="btn btn-sm" onclick="sendFromTemplate(${t.id})">إرسال</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 14. ANALYTICS ============
+  else if(tab==='analytics'){
+    const days=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+    const vals=[450,620,380,520,700,890,950];
+    const max=Math.max(...vals);
+    c.innerHTML=`
+      <div class="card">
+        <h3>📈 الإيراد (7 أيام)</h3>
+        ${days.map((d,i)=>`<div class="bar-row"><span style="width:70px">${d}</span><div class="bar-track"><div class="bar-fill" style="width:${vals[i]/max*100}%"></div></div><span style="width:50px">${vals[i]}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>🕐 أوقات الذروة</h3>
+        <div class="bar-row"><span style="width:70px">6-9 ص</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span>85%</span></div>
+        <div class="bar-row"><span style="width:70px">12-3 م</span><div class="bar-track"><div class="bar-fill" style="width:45%"></div></div><span>45%</span></div>
+        <div class="bar-row"><span style="width:70px">4-8 م</span><div class="bar-track"><div class="bar-fill" style="width:95%"></div></div><span>95%</span></div>
+        <div class="bar-row"><span style="width:70px">9-12 ل</span><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span>60%</span></div>
+      </div>
+      <div class="card">
+        <h3>🗺️ أعلى المسارات</h3>
+        <div class="row"><span>الرياض → الدمام</span><b>42%</b></div>
+        <div class="row"><span>الرياض → جدة</span><b>28%</b></div>
+        <div class="row"><span>الرياض → القصيم</span><b>18%</b></div>
+        <div class="row"><span>جدة → مكة</span><b>12%</b></div>
+      </div>
+      <div class="grid2">
+        <div class="stat"><p>معدل القبول</p><h2>95%</h2></div>
+        <div class="stat"><p>معدل الإلغاء</p><h2>5%</h2></div>
+        <div class="stat"><p>متوسط التقييم</p><h2>4.8</h2></div>
+        <div class="stat"><p>الالتزام بالمواعيد</p><h2>98%</h2></div>
+      </div>`;
+  }
+
+  // ============ 15. FORECAST ============
+  else if(tab==='forecast'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>🔮 تنبؤ الإيراد (الشهر القادم)</h3>
+        <div class="row"><span>الشهر الحالي</span><b>${fmtNum(Math.round(totalPrice))} ر.س</b></div>
+        <div class="row"><span>التنبؤ (نمو 15%)</span><b style="color:#0F6B4F">${fmtNum(Math.round(totalPrice*1.15))} ر.س</b></div>
+        <div class="row"><span>التنبؤ (نمو 25%)</span><b style="color:#2E7D32">${fmtNum(Math.round(totalPrice*1.25))} ر.س</b></div>
+        <div class="row"><span>معدل النمو المتوقع</span><b>+18%</b></div>
+      </div>
+      <div class="card">
+        <h3>📊 تنبؤ الطلب حسب المسار</h3>
+        <div class="row"><span>الرياض → الدمام</span><b>📈 +22%</b></div>
+        <div class="row"><span>الرياض → جدة</span><b>📈 +18%</b></div>
+        <div class="row"><span>الرياض → القصيم</span><b>📈 +12%</b></div>
+        <div class="row"><span>جدة → مكة</span><b>📈 +30%</b></div>
+      </div>
+      <div class="card">
+        <h3>💡 توصيات ذكية</h3>
+        <p style="font-size:12px">• زيادة عدد الكباتن على مسار الرياض-جدة</p>
+        <p style="font-size:12px">• تفعيل Surge في أوقات الذروة (+95%)</p>
+        <p style="font-size:12px">• إطلاق حملة إعلانية على مسار جدة-مكة</p>
+      </div>`;
+  }
+
+  // ============ 16. GEO HEATMAP ============
+  else if(tab==='geo'){
+    const cities=[
+      {name:'الرياض',demand:95,color:'#D32F2F'},
+      {name:'الدمام',demand:78,color:'#ED6C02'},
+      {name:'جدة',demand:82,color:'#ED6C02'},
+      {name:'مكة',demand:70,color:'#FBC02D'},
+      {name:'القصيم',demand:55,color:'#66BB6A'},
+      {name:'أبها',demand:40,color:'#4CAF50'},
+      {name:'الخبر',demand:60,color:'#66BB6A'},
+      {name:'الطائف',demand:35,color:'#81C784'}
+    ];
+    c.innerHTML=`
+      <div class="card"><h3>🗺️ الخريطة الحرارية للطلب</h3></div>
+      <div class="grid2">
+        ${cities.map(ct=>`
+          <div class="card" style="text-align:center;background:${ct.color};color:#fff">
+            <p style="font-size:12px;opacity:.9">${ct.name}</p>
+            <h2 style="font-size:24px;color:#fff">${ct.demand}%</h2>
+            <small style="color:#fff;opacity:.9">الطلب</small>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>📊 تحليل الطلب</h3>
+        <div class="row"><span>الرياض (ذروة)</span><b>95%</b></div>
+        <div class="row"><span>الدمام / جدة (مرتفع)</span><b>~80%</b></div>
+        <div class="row"><span>مكة / الخبر (متوسط)</span><b>~65%</b></div>
+        <div class="row"><span>أبها / الطائف (منخفض)</span><b>~40%</b></div>
+      </div>`;
+  }
+
+  // ============ 17. REPORTS ============
+  else if(tab==='reports'){
+    c.innerHTML=`
+      <div class="card"><h3>📄 التقارير</h3>
+        <button class="btn btn-sec" onclick="exportBookingsCSV()">📥 الحجوزات CSV</button>
+        <button class="btn btn-sec" onclick="exportFinanceCSV()">💰 المالية CSV</button>
+        <button class="btn btn-sec" onclick="exportVATReport()">🧾 تقرير الضريبة</button>
+        <button class="btn btn-sec" onclick="alert('📤 تم تصدير تقرير TGA')">🛡️ TGA</button>
+      </div>
+      <div class="card"><h3>📊 ملخص الأداء</h3>
+        <div class="row"><span>إجمالي الحجوزات</span><b>${db.length}</b></div>
+        <div class="row"><span>المكتملة</span><b>${db.filter(b=>b.status?.includes('تم')).length}</b></div>
+        <div class="row"><span>الملغاة</span><b>${db.filter(b=>b.status?.includes('ملغي')).length}</b></div>
+        <div class="row"><span>الإيراد</span><b>${fmtNum(Math.round(totalPrice))}</b></div>
+        <div class="row"><span>الكباتن النشطون</span><b>${admin.drivers.filter(d=>d.status==='نشط').length}</b></div>
+      </div>`;
+  }
+
+  // ============ 18. P&L ============
+  else if(tab==='pl'){
+    const revenue=totalPrice;
+    const vatOut=vatTotal;
+    const expenses=[
+      {name:'دفع المطورين',amount:15000},
+      {name:'الاستضافة AWS',amount:3000},
+      {name:'التراخيص TGA',amount:10000},
+      {name:'تسويق',amount:20000},
+      {name:'رسوم SMS/Push',amount:2500},
+      {name:'الدعم والعمليات',amount:8000}
+    ];
+    const totalExp=expenses.reduce((s,e)=>s+e.amount,0);
+    const grossProfit=revenue-vatOut-netDrivers-commission;
+    const netProfit=grossProfit-totalExp;
+    c.innerHTML=`
+      <div class="card"><h3>📊 قائمة الأرباح والخسائر</h3></div>
+      <div class="card">
+        <h4>الإيرادات</h4>
+        <div class="row"><span>إجمالي الحجوزات</span><b>${fmtNum(Math.round(revenue))}</b></div>
+        <div class="row"><span>- ضريبة القيمة المضافة</span><span style="color:#D32F2F">(${fmtNum(vatOut)})</span></div>
+        <div class="row"><span>- صافي للكباتن</span><span style="color:#D32F2F">(${fmtNum(netDrivers)})</span></div>
+        <div class="row" style="border-top:2px solid #eee;padding-top:6px"><b>الإيراد الصافي</b><b style="color:#0F6B4F">${fmtNum(Math.round(commission))}</b></div>
+      </div>
+      <div class="card">
+        <h4>المصروفات</h4>
+        ${expenses.map(e=>`<div class="row"><span>${e.name}</span><span style="color:#D32F2F">(${fmtNum(e.amount)})</span></div>`).join('')}
+        <div class="row" style="border-top:2px solid #eee;padding-top:6px"><b>إجمالي المصروفات</b><b style="color:#D32F2F">${fmtNum(totalExp)}</b></div>
+      </div>
+      <div class="card">
+        <h4>الربح الصافي</h4>
+        <div class="row"><span>صافي الربح</span><b style="font-size:20px;color:${netProfit>=0?'#0F6B4F':'#D32F2F'}">${fmtNum(netProfit)} ر.س</b></div>
+      </div>`;
+  }
+
+  // ============ 19. VAT REPORT ============
+  else if(tab==='vat'){
+    const totalSales=db.reduce((s,b)=>s+(Number(b.price)||0)/1.15,0);
+    const totalVAT=db.reduce((s,b)=>s+calcVat(b.price),0);
+    c.innerHTML=`
+      <div class="card"><h3>🧾 تقرير ضريبة القيمة المضافة</h3></div>
+      <div class="card">
+        <div class="row"><span>الرقم الضريبي للمنصة</span><b>${admin.settings.vatNumber}</b></div>
+        <div class="row"><span>الفترة</span><b>الربع الحالي</b></div>
+      </div>
+      <div class="card">
+        <h4>المبيعات</h4>
+        <div class="row"><span>المبيعات الخاضعة للضريبة</span><b>${fmtNum(Math.round(totalSales))} ر.س</b></div>
+        <div class="row"><span>ضريبة المخرجات 15%</span><b>${fmtNum(Math.round(totalVAT))} ر.س</b></div>
+        <div class="row"><span>ضريبة المدخلات</span><b>0</b></div>
+        <div class="row" style="border-top:2px solid #eee;padding-top:6px"><b>صافي الضريبة المستحقة</b><b>${fmtNum(Math.round(totalVAT))} ر.س</b></div>
+      </div>
+      <button class="btn" onclick="exportVATReport()">📥 تصدير تقرير CSV</button>
+      <button class="btn btn-sec" onclick="alert('📤 تم رفع الفواتير لـ ZATCA')">📤 رفع لـ ZATCA</button>`;
+  }
+
+  // ============ 20. COMPLIANCE ============
+  else if(tab==='compliance'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>🛡️ التراخيص والامتثال</h3>
+        <div class="row"><span>ترخيص TGA</span><b class="badge">✅ نشط</b></div>
+        <div class="row"><span>الرقم الضريبي</span><b>${admin.settings.vatNumber}</b></div>
+        <div class="row"><span>SAMA</span><b class="badge">✅ Moyasar</b></div>
+        <div class="row"><span>PDPL</span><b class="badge">✅ متوافق</b></div>
+        <div class="row"><span>NCA (الأمن السيبراني)</span><b class="badge">✅ متوافق</b></div>
+      </div>
+      <div class="card">
+        <h3>📋 طلبات PDPL</h3>
+        ${admin.pdplRequests.map(p=>`
+          <div class="item">
+            <div class="row"><b>${p.id} — ${p.client}</b><span class="badge ${p.status.includes('مكتمل')?'badge':'badge-warn'}">${p.status}</span></div>
+            <p style="font-size:12px">النوع: ${p.type} · ${p.date} · مهلة: ${p.deadline}</p>
+            ${p.status==='قيد المعالجة'?`<button class="btn btn-sm" onclick="handlePDPL('${p.id}','approve')">تنفيذ</button>
+            <button class="btn btn-danger btn-sm" onclick="handlePDPL('${p.id}','reject')">رفض</button>`:''}
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>🚨 الحوادث الأمنية</h3>
+        ${admin.incidents.map(i=>`
+          <div class="item">
+            <div class="row"><b>${i.id} — ${i.type}</b><span class="badge badge-warn">${i.severity}</span></div>
+            <p style="font-size:12px">${i.date} · ${i.status} · SDAIA: ${i.notifiedSdaia?'✅':'❌'}</p>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ============ 21. AUDIT ============
+  else if(tab==='audit'){
+    c.innerHTML=`
+      <div class="search"><input class="input" id="auditSearch" placeholder="🔍 بحث..." oninput="searchTerm=this.value; render();"></div>
+      <div class="card">
+        <h3>📜 سجل التدقيق (${admin.auditLog.length})</h3>
+        ${admin.auditLog.filter(l=>!searchTerm||l.action.includes(searchTerm)||l.user.includes(searchTerm)).map(l=>`
+          <div class="item">
+            <div class="row"><b>${l.time}</b><span class="badge">${l.user}</span></div>
+            <p style="font-size:12px">${l.action}</p>
+            <p style="font-size:10.5px;color:#888">IP: ${l.ip}</p>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ============ 22. KYC ============
+  else if(tab==='kyc'){
+    c.innerHTML=`<div class="card"><h3>📄 طلبات التوثيق (${admin.kycQueue.length})</h3></div>
+      ${admin.kycQueue.length===0?'<div class="card empty">لا توجد طلبات</div>':admin.kycQueue.map(k=>`
+        <div class="card">
+          <div class="row"><b>${k.name}</b><span class="badge badge-warn">قيد المراجعة</span></div>
+          <p style="font-size:12px">📱 ${k.phone} · 🏦 ${k.iban||'-'}</p>
+          <p style="font-size:12px">📄 الوثائق: ${k.docs.join(' · ')}</p>
+          <p style="font-size:12px">📷 سيلفي: ${k.selfie?'✅':'❌'}</p>
+          <p style="font-size:11px;color:#888">${k.date}</p>
+          <button class="btn btn-sm" onclick="approveKYC(${k.id})">✅ موافقة</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectKYC(${k.id})">❌ رفض</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 23. PAYOUTS ============
+  else if(tab==='payouts'){
+    c.innerHTML=`<div class="card"><h3>💳 طلبات التحويل (${admin.payouts.length})</h3></div>
+      ${admin.payouts.map(p=>`
+        <div class="card">
+          <div class="row"><b>${p.id} — ${p.driver}</b><span class="badge ${p.status.includes('تم')?'badge-blue':'badge-warn'}">${p.status}</span></div>
+          <p style="font-size:12px">💰 ${p.amount} ر.س · 🏦 ${p.iban}</p>
+          <p style="font-size:11px;color:#888">${p.date}</p>
+          ${p.status==='بانتظار الموافقة'?`<button class="btn btn-sm" onclick="approvePayout('${p.id}')">موافقة</button>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 24. FRAUD ============
+  else if(tab==='fraud'){
+    c.innerHTML=`<div class="card"><h3>🔍 علامات الاحتيال (${admin.fraud.length})</h3></div>
+      ${admin.fraud.map(f=>`
+        <div class="card">
+          <div class="row"><b>${f.id} — ${f.type}</b><span class="badge ${f.severity==='عالي'?'badge-red':'badge-warn'}">${f.severity}</span></div>
+          <p style="font-size:12px">👤 ${f.client}</p>
+          <p style="font-size:12px">📎 الدليل: ${f.evidence}</p>
+          <p style="font-size:12px">الحالة: ${f.status}</p>
+          <div><button class="btn btn-sm" onclick="handleFraud('${f.id}','investigate')">تحقيق</button>
+          <button class="btn btn-danger btn-sm" onclick="handleFraud('${f.id}','block')">حظر</button>
+          <button class="btn btn-sec btn-sm" onclick="handleFraud('${f.id}','dismiss')">تجاهل</button></div>
+        </div>`).join('')}`;
+  }
+
+  // ============ 25. EMERGENCY ============
+  else if(tab==='emergency'){
+    c.innerHTML=`
+      <div class="card"><h3>🚨 تنبيهات SOS (${admin.emergencyAlerts.length})</h3>
+        <button class="btn btn-danger" onclick="sendEmergencyBroadcast()">📢 بث طارئ للجميع</button>
+      </div>
+      ${admin.emergencyAlerts.map(e=>`
+        <div class="card">
+          <div class="row"><b>${e.id} — ${e.driver}</b><span class="badge ${e.status.includes('تم')?'badge-blue':'badge-red'}">${e.status}</span></div>
+          <p style="font-size:12px">📍 ${e.location}</p>
+          <p style="font-size:12px">🕒 ${e.time}</p>
+          ${e.status==='مفتوح'?`<button class="btn btn-sm" onclick="respondSOS('${e.id}')">✅ استجابة</button>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 26. SUPPORT ============
+  else if(tab==='support'){
+    c.innerHTML=`<div class="card"><h3>💬 تذاكر الدعم (${admin.supportTickets.length})</h3></div>
+      ${admin.supportTickets.map(t=>`
+        <div class="card">
+          <div class="row"><b>${t.id} — ${t.subject}</b><span class="badge ${t.priority==='عالي'?'badge-red':''}">${t.priority}</span></div>
+          <p style="font-size:12px">👤 ${t.client} · ${t.date} · 💬 ${t.messages} رسالة</p>
+          <p style="font-size:12px">الحالة: ${t.status}</p>
+          ${t.status==='مفتوح'?`<button class="btn btn-sm" onclick="replyTicket('${t.id}')">رد وإغلاق</button>`:''}
+        </div>`).join('')}`;
+  }
+
+  // ============ 27. HEALTH ============
+  else if(tab==='health'){
+    c.innerHTML=`
+      <div class="card"><h3>❤️ صحة النظام</h3>
+        <div class="row"><span>API</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>قاعدة البيانات</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>بوابة الدفع SAMA</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>Push Notifications</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>Maps</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>SMS</span><b class="badge">🟢 يعمل</b></div>
+        <div class="row"><span>Uptime</span><b>99.98%</b></div>
+        <div class="row"><span>Avg Response</span><b>120ms</b></div>
+      </div>
+      <div class="card"><h3>📋 آخر الأخطاء</h3>
+        <p style="font-size:12px">✅ لا توجد أخطاء حرجة</p>
+      </div>`;
+  }
+
+  // ============ 28. RBAC ============
+  else if(tab==='rbac'){
+    const perms={Admin:['قراءة','كتابة','حذف','تعديل إعدادات'],Operations:['قراءة','كتابة','إدارة الرحلات'],Compliance:['قراءة','تقارير TGA','توثيق'],Finance:['قراءة','تحويلات','فواتير'],Support:['قراءة','حل نزاعات','رد تذاكر']};
+    c.innerHTML=`
+      <div class="card"><h3>🔐 الأدوار</h3>
+        ${admin.roles.map(r=>`<div class="row"><span><b>${r.name}</b> — ${r.desc}</span><span class="badge">${r.users} مستخدم</span></div>`).join('')}
+      </div>
+      <div class="card"><h3>👥 المستخدمون</h3>
+        ${admin.users.map(u=>`
+          <div class="item">
+            <div class="row"><b>${u.name}</b><span class="badge ${u.status==='نشط'?'badge':'badge-red'}">${u.status}</span></div>
+            <p style="font-size:12px">${u.email} · ${u.role} · آخر دخول: ${u.lastLogin}</p>
+            <button class="btn btn-sm ${u.status==='نشط'?'btn-danger':'btn'}" onclick="toggleUserStatus(${u.id})">${u.status==='نشط'?'إيقاف':'تفعيل'}</button>
+          </div>`).join('')}
+        <label style="margin-top:10px">إضافة مستخدم</label>
+        <input class="input" id="uName" placeholder="الاسم">
+        <input class="input" id="uEmail" placeholder="البريد">
+        <select class="input" id="uRole"><option>Admin</option><option>Operations</option><option>Compliance</option><option>Finance</option><option>Support</option></select>
+        <button class="btn" onclick="addUser()">+ إضافة</button>
+      </div>
+      <div class="card"><h3>📊 مصفوفة الصلاحيات</h3>
+        <table class="table perm-matrix">
+          <tr><th>الدور</th><th>الصلاحيات</th></tr>
+          ${Object.keys(perms).map(r=>`<tr><td><b>${r}</b></td><td>${perms[r].map(p=>`<span class="badge badge-blue" style="margin:2px">${p}</span>`).join('')}</td></tr>`).join('')}
+        </table>
+      </div>`;
+  }
+
+  // ============ 29. INTEGRATIONS ============
+  else if(tab==='integrations'){
+    c.innerHTML=`<div class="card"><h3>🔌 التكاملات</h3></div>
+      ${admin.integrations.map(i=>`
+        <div class="card">
+          <div class="row"><b>${i.name}</b><span class="badge ${i.status==='متصل'?'badge':'badge-red'}">${i.status}</span></div>
+          <p style="font-size:12px">🔑 ${i.apiKey}</p>
+          <p style="font-size:12px">🔄 آخر مزامنة: ${i.lastSync}</p>
+          <button class="btn btn-sec btn-sm" onclick="alert('🔄 اختبار الاتصال')">اختبار</button>
+          <button class="btn btn-sm" onclick="alert('⚙️ فتح الإعدادات')">إعدادات</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 30. CONTENT ============
+  else if(tab==='content'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>📚 إضافة محتوى</h3>
+        <label>النوع:</label><select class="input" id="ctType"><option>FAQ</option><option>Terms</option><option>Privacy</option><option>Blog</option></select>
+        <label>العنوان:</label><input class="input" id="ctTitle">
+        <label>النص:</label><textarea class="input" id="ctBody" rows="4"></textarea>
+        <button class="btn" onclick="addContent()">+ إضافة</button>
+      </div>
+      ${admin.content.map(ct=>`
+        <div class="card">
+          <div class="row"><b>${ct.title}</b><span class="badge">${ct.type}</span></div>
+          <p style="font-size:12px">${ct.body}</p>
+          <button class="btn btn-sec btn-sm" onclick="alert('✏️ تحرير')">تحرير</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteContent(${ct.id})">حذف</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 31. FEATURES ============
+  else if(tab==='features'){
+    c.innerHTML=`<div class="card"><h3>🚩 أعلام الميزات (Feature Flags)</h3>
+      <p style="font-size:12px;color:#666">تحكم في إتاحة الميزات ونسبة الإطلاق</p></div>
+      ${admin.features.map(f=>`
+        <div class="card">
+          <div class="row"><b>${f.name}</b>
+            <div class="toggle ${f.enabled?'on':''}" onclick="toggleFeature(${f.id})"></div>
+          </div>
+          <label style="margin-top:8px">نسبة الإطلاق للمستخدمين: ${f.rollout}%</label>
+          <input type="range" min="0" max="100" value="${f.rollout}" onchange="updateRollout(${f.id},this.value)" style="width:100%">
+        </div>`).join('')}`;
+  }
+
+  // ============ 32. VERSIONS ============
+  else if(tab==='versions'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>📱 إصدار جديد</h3>
+        <label>المنصة:</label><select class="input" id="vPlatform"><option>iOS</option><option>Android</option></select>
+        <label>رقم الإصدار:</label><input class="input" id="vVersion" placeholder="3.0.0">
+        <label><input type="checkbox" id="vMandatory"> إلزامي</label>
+        <button class="btn" onclick="addVersion()">+ إصدار</button>
+      </div>
+      ${admin.versions.map(v=>`
+        <div class="card">
+          <div class="row"><b>${v.platform} — v${v.version}</b><span class="badge ${v.mandatory?'badge-red':'badge'}">${v.mandatory?'إلزامي':'اختياري'}</span></div>
+          <p style="font-size:12px">📅 ${v.released} · 📥 ${fmtNum(v.downloads)} تحميل</p>
+          <button class="btn btn-sm ${v.mandatory?'btn-sec':'btn-warn'}" onclick="toggleMandatory(${v.id})">${v.mandatory?'إلغاء الإلزام':'فرض التحديث'}</button>
+        </div>`).join('')}`;
+  }
+
+  // ============ 33. SETTINGS ============
+  else if(tab==='settings'){
+    c.innerHTML=`
+      <div class="card">
+        <h3>⚙️ الإعدادات العامة</h3>
+        <label>عمولة المنصة %:</label><input class="input" id="sComm" type="number" value="${admin.settings.commission}">
+        <label>نسبة الضريبة %:</label><input class="input" id="sVat" type="number" value="${admin.settings.vat}">
+        <label>الرقم الضريبي:</label><input class="input" id="sVatNum" value="${admin.settings.vatNumber}">
+        <label>اسم التطبيق:</label><input class="input" id="sApp" value="${admin.settings.appName}">
+        <label>يوم التحويل:</label><input class="input" id="sPayout" value="${admin.settings.payoutDay}">
+        <label>رقم الدعم:</label><input class="input" id="sPhone" value="${admin.settings.supportPhone}">
+        <label>الحد الأدنى للإصدار:</label><input class="input" id="sMinVer" value="${admin.settings.minAppVersion}">
+        <button class="btn" onclick="saveSettings()">💾 حفظ</button>
+      </div>
+      <div class="card" style="border:2px solid #D32F2F">
+        <h3 style="color:#D32F2F">⚠️ منطقة الخطر</h3>
+        <p style="font-size:12px">إعادة تهيئة جميع البيانات.</p>
+        <button class="btn btn-danger" onclick="resetAll()">🗑️ حذف كل البيانات</button>
+      </div>`;
+  }
+
+  // ============ 34. BACKUP ============
+  else if(tab==='backup'){
+    c.innerHTML=`
+      <div class="card"><h3>💾 نسخة احتياطية</h3>
+        <button class="btn" onclick="exportBackup()">📥 تصدير JSON</button>
+      </div>
+      <div class="card"><h3>📊 ملخص البيانات</h3>
+        <div class="row"><span>الحجوزات</span><b>${db.length}</b></div>
+        <div class="row"><span>الكباتن</span><b>${admin.drivers.length}</b></div>
+        <div class="row"><span>العملاء</span><b>${admin.clients.length}</b></div>
+        <div class="row"><span>الوجهات</span><b>${admin.routes.length}</b></div>
+        <div class="row"><span>المحطات</span><b>${admin.stations.length}</b></div>
+        <div class="row"><span>الكوبونات</span><b>${admin.coupons.length}</b></div>
+        <div class="row"><span>المستخدمون</span><b>${admin.users.length}</b></div>
+      </div>`;
+  }
+}
+
+render();
 </script>
 </body>
 </html>
