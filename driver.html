@@ -6,118 +6,590 @@
 <title>واجهة الكابتن - النقل بين المدن</title>
 <style>
   * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; margin:0; padding:0; }
-  body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; }
-  .top-bar { background:rgba(15,107,79,0.95); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-  .top-bar a { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; }
-  .screen-wrap { min-height:calc(100vh - 52px); background:url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90') center/cover fixed; }
-  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.32) 30%, rgba(247,248,250,0.96) 55%, #F7F8FA 100%); padding:14px 14px 30px; }
-  .hero-full { position:relative; height:210px; border-radius:18px; overflow:hidden; margin-bottom:14px; }
+  body { background:#0b0f0d; min-height:100vh; color:#1A1A1A; padding-bottom:66px; transition:0.2s; }
+  body.dark { background:#121212; color:#eee; }
+  body.dark .plain-card, body.dark .bottom-nav { background:#1e1e1e; color:#eee; border-color:#333; }
+  body.dark .input, body.dark select { background:#2a2a2a; color:#eee; border-color:#444; }
+  .top-bar { background:rgba(15,107,79,0.96); color:#fff; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+  .top-bar a, .top-bar button { color:#fff; text-decoration:none; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:bold; border:none; cursor:pointer; }
+  .screen-wrap { min-height:calc(100vh - 52px); background-size:cover; background-position:center; background-attachment:fixed; }
+  .screen-overlay { min-height:100%; background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 25%, rgba(247,248,250,0.96) 48%, #F7F8FA 100%); padding:14px 14px 28px; }
+  body.dark .screen-overlay { background:linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(18,18,18,0.9) 45%, #121212 100%); }
+  .hero-full { position:relative; width:100%; height:180px; border-radius:18px; overflow:hidden; margin-bottom:12px; }
   .hero-full img { width:100%; height:100%; object-fit:cover; }
   .hero-text { position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%); display:flex; flex-direction:column; justify-content:flex-end; padding:14px; color:#fff; }
-  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
-  .btn { width:100%; padding:13px; background:#0F6B4F; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:bold; cursor:pointer; margin-top:8px; }
+  .plain-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:13px; margin-bottom:10px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
+  .booking-card { background:rgba(255,255,255,0.97); border-radius:14px; padding:13px; margin-bottom:10px; box-shadow:0 3px 12px rgba(0,0,0,0.08); border-right:4px solid #0F6B4F; }
+  .booking-card.parcel { border-right-color:#ED6C02; }
+  .booking-card.urgent { border-right-color:#D32F2F; background:#FFF8E1; }
+  .btn { width:100%; padding:11px; background:#0F6B4F; color:#fff; border:none; border-radius:12px; font-size:13.5px; font-weight:bold; cursor:pointer; margin-top:7px; }
   .btn:disabled { background:#ccc; cursor:not-allowed; }
   .btn-sec { background:#fff; color:#0F6B4F; border:2px solid #0F6B4F; }
+  .btn-danger { background:#D32F2F; }
   .btn-warn { background:#ED6C02; }
-  .badge { display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:bold; background:#FFF3E0; color:#ED6C02; }
-  .input { width:100%; padding:11px; border:1px solid #ccc; border-radius:10px; margin:8px 0; font-size:14px; background:#fff; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:6px; }
+  .badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:10.5px; font-weight:bold; background:#E8F5E9; color:#2E7D32; }
+  .badge-warn { background:#FFF3E0; color:#ED6C02; }
+  .badge-red { background:#FFEBEE; color:#D32F2F; }
+  .badge-blue { background:#E3F2FD; color:#1565C0; }
+  .input, select, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; margin-bottom:8px; font-size:12.5px; background:#fff; }
+  label { font-size:11.5px; font-weight:600; display:block; margin-bottom:3px; color:#333; }
+  .error-box { background:#FFEBEE; color:#D32F2F; padding:9px; border-radius:10px; font-size:12px; margin-bottom:6px; border:1px solid #FFCDD2; }
+  .success-box { background:#E8F5E9; color:#2E7D32; padding:9px; border-radius:10px; font-size:12px; margin-bottom:6px; }
+  .price-row { display:flex; justify-content:space-between; font-size:12px; margin:3px 0; }
+  .total { font-weight:bold; font-size:14.5px; border-top:1px solid #eee; padding-top:7px; margin-top:5px; }
+  .bottom-nav { position:fixed; bottom:0; right:0; left:0; background:#fff; border-top:1px solid #ddd; display:flex; justify-content:space-around; padding:7px 0; z-index:200; box-shadow:0 -2px 10px rgba(0,0,0,0.06); }
+  .nav-item { text-align:center; font-size:10.5px; color:#666; cursor:pointer; font-weight:600; }
+  .nav-item.active { color:#0F6B4F; }
+  .nav-item span { display:block; font-size:17px; margin-bottom:1px; }
+  .timeline { border-right:2px solid #0F6B4F; padding-right:10px; margin:6px 0; }
+  .timeline div { margin-bottom:6px; font-size:11.5px; }
+  .checklist-item { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee; }
+  .checklist-item:last-child { border-bottom:none; }
+  .checklist-item input { width:18px; height:18px; }
+  .status-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-left:5px; }
+  .status-green { background:#2E7D32; }
+  .status-orange { background:#ED6C02; }
+  .status-red { background:#D32F2F; }
+  .priority-box { background:linear-gradient(135deg,#0F6B4F,#1a8a68); color:#fff; padding:16px; border-radius:14px; text-align:center; margin-bottom:12px; }
+  .priority-box h1 { font-size:44px; margin:4px 0; }
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .stat-box { background:rgba(255,255,255,0.97); border-radius:12px; padding:12px; text-align:center; box-shadow:0 3px 12px rgba(0,0,0,0.08); border:1px solid #eee; }
+  .stat-box h2 { font-size:22px; color:#0F6B4F; margin:4px 0; }
+  .stat-box p { font-size:10.5px; color:#666; }
+  .available-toggle { width:100%; padding:16px; border-radius:14px; font-size:16px; font-weight:bold; cursor:pointer; border:none; margin-bottom:10px; }
+  .available-toggle.on { background:#0F6B4F; color:#fff; }
+  .available-toggle.off { background:#D32F2F; color:#fff; }
+  .qr-preview { width:100%; height:110px; background:linear-gradient(135deg,#f0f0f0,#e0e0e0); border:2px dashed #999; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#666; font-size:12px; margin:8px 0; }
+  .chat-box { background:#F5F5F5; padding:10px; border-radius:10px; max-height:180px; overflow-y:auto; margin-bottom:8px; }
+  .chat-msg { padding:6px 10px; border-radius:10px; margin-bottom:6px; font-size:12px; max-width:80%; }
+  .chat-driver { background:#0F6B4F; color:#fff; margin-right:auto; }
+  .chat-user { background:#fff; color:#333; border:1px solid #ddd; margin-left:auto; }
 </style>
 </head>
 <body>
 
 <div class="top-bar">
   <a href="index.html">‹ البوابة</a>
-  <span style="font-size:15.5px;font-weight:bold;">🚗 واجهة الكابتن</span>
-  <a href="admin.html">الإدارة ›</a>
+  <span id="screenTitle" style="font-size:14px;font-weight:bold;">لوحة الكابتن</span>
+  <div style="display:flex;gap:6px;">
+    <button onclick="screen='notifications'; render();">🔔<span id="notifCount" style="background:#D32F2F;color:#fff;border-radius:50%;padding:2px 5px;font-size:9.5px;">0</span></button>
+    <a href="client.html">العميل ›</a>
+  </div>
 </div>
 
-<div class="screen-wrap"><div class="screen-overlay" id="mainContent"></div></div>
+<div class="screen-wrap" id="wrap">
+  <div class="screen-overlay" id="mainContent"></div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item" id="nav-home" onclick="screen='home'; render();"><span>🏠</span>الرئيسية</div>
+  <div class="nav-item" id="nav-bookings" onclick="screen='bookings'; render();"><span>📋</span>الطلبات</div>
+  <div class="nav-item" id="nav-earnings" onclick="screen='earnings'; render();"><span>💰</span>الأرباح</div>
+  <div class="nav-item" id="nav-account" onclick="screen='account'; render();"><span>👤</span>حسابي</div>
+</div>
 
 <script>
   const IMG = {
     road:"https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=90",
-    desert:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=90"
+    desert:"https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=90",
+    car:"https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1600&q=90",
+    parcel:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1600&q=90",
+    riyadh:"https://images.unsplash.com/photo-1578895101408-1a36b834405b?auto=format&fit=crop&w=1600&q=90"
   };
-  function getDB(){ return JSON.parse(localStorage.getItem('ride_bookings') || '[]'); }
-  function saveDB(a){ localStorage.setItem('ride_bookings', JSON.stringify(a)); }
 
-  let screen = 'login';
-  let driverAvailable = false;
+  function getDB(){ return JSON.parse(localStorage.getItem('ride_bookings')||'[]'); }
+  function saveDB(a){ localStorage.setItem('ride_bookings', JSON.stringify(a)); }
+  function getNotifs(){ return JSON.parse(localStorage.getItem('driver_notifs')||'[]'); }
+  function addNotif(txt){ const n=getNotifs(); n.unshift({txt, time:new Date().toLocaleTimeString('ar-SA'), read:false}); localStorage.setItem('driver_notifs', JSON.stringify(n.slice(0,20))); }
+  function getDriverState(){
+    return JSON.parse(localStorage.getItem('driver_state') || JSON.stringify({
+      available:false, verified:false, mode:'idle', // idle / available / traveling / arrived
+      priority:1, totalBookings:0, rating:4.8,
+      walletBalance:0, totalEarned:0, commission:0,
+      vehicleType:7, plate:'أ ب ج 1234'
+    }));
+  }
+  function saveDriverState(s){ localStorage.setItem('driver_state', JSON.stringify(s)); }
+
+  let screen='login';
+  let ds = getDriverState();
+  let lastBookingCount = -1;
+
+  // قائمة المدن وأسعار
+  const CITIES=['الرياض','الدمام','جدة','مكة المكرمة','المدينة المنورة','القصيم','أبها','الخبر','الطائف','تبوك','حائل','نجران','جيزان','الجبيل','ينبع','الأحساء'];
+
+  function calcPrice(base){ const vat=(base*0.15).toFixed(2); const total=(base+Number(vat)).toFixed(2); return {base, vat, total}; }
+
+  function switchTab(tab){ screen=tab; render(); }
+
+  function acceptBooking(id){
+    const db=getDB(); const b=db.find(x=>x.id===id); if(!b) return;
+    b.status='مقبول من الكابتن ✅';
+    saveDB(db); addNotif('✅ قبلت الحجز '+id);
+    alert('تم قبول الحجز. العميل الآن في انتظارك!');
+    render();
+  }
+  function rejectBooking(id){
+    const reason=prompt('سبب عدم القدرة على التنفيذ (إلزامي):\n- عطل في السيارة\n- ظرف صحي\n- ظرف طارئ\n- تعارض مواعيد');
+    if(!reason) return;
+    const db=getDB(); const b=db.find(x=>x.id===id); if(!b) return;
+    b.status='ملغي من الكابتن — السبب: '+reason;
+    saveDB(db); addNotif('⚠️ ألغيت الحجز '+id+' · السبب: '+reason);
+    alert('تم إلغاء الحجز وإعادة توجيهه لكابتن آخر. سيتم خفض أولويتك مؤقتاً.');
+    render();
+  }
+  function startTrip(id){
+    const db=getDB(); const b=db.find(x=>x.id===id); if(!b) return;
+    b.status='في الطريق 🚗';
+    saveDB(db); ds.mode='traveling'; saveDriverState(ds);
+    addNotif('🚗 انطلقت الرحلة '+id);
+    screen='traveling'; render();
+  }
+  function arrived(){
+    ds.mode='idle'; saveDriverState(ds);
+    const db=getDB(); db.forEach(b=>{ if(b.status==='في الطريق 🚗') b.status='تم التسليم ✅'; });
+    saveDB(db); addNotif('🏁 وصلت — انتهت الرحلة');
+    alert('🏁 وصلت! تم إنهاء الرحلة وإشعار الركاب بالتقييم.');
+    screen='home'; render();
+  }
+  function setAvailable(val){
+    ds.available=val; ds.mode=val?'available':'idle'; saveDriverState(ds);
+    addNotif(val?'🟢 أنت الآن متاح لاستقبال الركاب':'🔴 تم إيقاف التوفر');
+    render();
+  }
+  function priceParcel(id){
+    const base=Number(document.getElementById('basePrice')?.value||50);
+    const type=document.getElementById('parcelType')?.value||'طرد صغير';
+    const bag=document.getElementById('parcelBag')?.value||'SH-001';
+    const calc=calcPrice(base+15);
+    const db=getDB(); const b=db.find(x=>x.id===id); if(!b) return;
+    b.status='عرض سعر — بانتظار دفع العميل';
+    b.price=Number(calc.total);
+    b.details=`نوع الطرد: ${type} · رقم الشنطة: ${bag} · سعر الكابتن ${base} + ربح 15 + ضريبة 15%`;
+    saveDB(db);
+    addNotif('💰 أرسلت عرض السعر للطرد '+id);
+    alert('تم إرسال عرض السعر للعميل: '+calc.total+' ر.س');
+    render();
+  }
+  function deliverParcel(id){
+    const val=document.getElementById('code-'+id)?.value.trim();
+    const db=getDB(); const b=db.find(x=>x.id===id); if(!b) return;
+    if(val===b.code){
+      b.status='تم التسليم ✅';
+      saveDB(db); addNotif('✅ تم تسليم الطرد '+id);
+      ds.totalEarned += 50; ds.walletBalance += 50;
+      saveDriverState(ds);
+      alert('✅ تم تسليم الطرد بنجاح! صافي أرباحك 50 ريال');
+      render();
+    } else {
+      alert('❌ كود التسليم غير صحيح — اطلبه من المستلم');
+    }
+  }
 
   function render(){
-    const c = document.getElementById('mainContent');
-    const db = getDB();
-    const active = db.filter(b => b.status !== 'تم التسليم ✅');
+    const wrap=document.getElementById('wrap'), c=document.getElementById('mainContent');
+    wrap.style.backgroundImage=`url('${IMG.road}')`;
+    document.getElementById('notifCount').innerText = getNotifs().filter(n=>!n.read).length;
+    const titles={login:'توثيق الكابتن',home:'لوحة الكابتن',bookings:'الطلبات الموجّهة',parcelPricing:'تسعير الطرد',traveling:'مسافر في الخط',earnings:'الأرباح والتحليلات',account:'حسابي',documents:'المستندات',ready:'جاهزية السيارة',notifications:'الإشعارات',parcelSteps:'مراحل التسليم'};
+    document.getElementById('screenTitle').innerText=titles[screen]||'الكابتن';
+    ['home','bookings','earnings','account'].forEach(k=>document.getElementById('nav-'+k).classList.remove('active'));
+    if(screen==='home') document.getElementById('nav-home').classList.add('active');
+    if(screen==='bookings'||screen==='parcelPricing') document.getElementById('nav-bookings').classList.add('active');
+    if(screen==='earnings') document.getElementById('nav-earnings').classList.add('active');
+    if(screen==='account') document.getElementById('nav-account').classList.add('active');
 
+    const db=getDB();
+    const pendingBookings = db.filter(b=>b.status==='موجه للكابتن (ملزم)');
+    const acceptedBookings = db.filter(b=>b.status==='مقبول من الكابتن ✅');
+    const travelingBookings = db.filter(b=>b.status==='في الطريق 🚗');
+    const parcelRequests = db.filter(b=>b.type==='طرد' && (b.status==='موجه للكابتن (ملزم)' || b.status==='مقبول من الكابتن ✅'));
+    const newCount = db.length - lastBookingCount;
+    if(lastBookingCount >= 0 && newCount > 0){
+      addNotif('🔔 وصلك ' + newCount + ' طلب/طلبات جديدة');
+    }
+    lastBookingCount = db.length;
+
+    // ====== 1. تسجيل الدخول / التوثيق ======
     if(screen==='login'){
       c.innerHTML=`
-        <div class="hero-full"><img src="${IMG.road}"><div class="hero-text"><h2>🚗 بوابة الكابتن</h2><p>التحقق عبر أبشر + جاهزية السيارة + استقبال الطلبات</p></div></div>
+        <div class="hero-full"><img src="${IMG.road}"><div class="hero-text"><h2>🚗 بوابة الكابتن</h2><p>توثيق عبر أبشر + جاهزية السيارة للبدء</p></div></div>
         <div class="plain-card">
           <h3>📄 توثيق الكابتن</h3>
-          <p>☑️ رخصة القيادة (Absher)</p><p>☑️ استمارة السيارة (Absher)</p><p>☑️ التأمين (Absher)</p><p>☑️ الفحص الدوري</p>
-          <label style="display:block;margin-top:10px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أقر أن السيارة نظيفة والمكيف والمقاعد والإطارات جاهزة</label>
-          <label style="display:block;margin-top:6px;"><input type="checkbox" onchange="document.getElementById('readyBtn').disabled=!this.checked"> أوافق على الالتزامات (الحجز الموجه ملزم)</label>
-          <button class="btn" id="readyBtn" disabled onclick="driverAvailable=true; screen='home'; render();">تفعيل "متاح لاستقبال الركاب"</button>
+          <div class="checklist-item"><span>🪪 الهوية الوطنية (عبر أبشر)</span><span class="badge">✅ موثق</span></div>
+          <div class="checklist-item"><span>🚗 رخصة القيادة (عبر أبشر)</span><span class="badge">✅ سارية</span></div>
+          <div class="checklist-item"><span>📋 استمارة السيارة (عبر أبشر)</span><span class="badge">✅ سارية</span></div>
+          <div class="checklist-item"><span>🛡️ التأمين (عبر أبشر)</span><span class="badge">✅ ساري</span></div>
+          <div class="checklist-item"><span>🔧 الفحص الدوري</span><span class="badge badge-warn">⏳ يُطلب رفع الصورة</span></div>
+          <div class="checklist-item"><span>🏦 IBAN للتحويل</span><span class="badge">✅ مسجل</span></div>
+        </div>
+        <div class="plain-card">
+          <h3>🚙 بيانات المركبة</h3>
+          <label>نوع السيارة:</label>
+          <select class="input" onchange="ds.vehicleType=Number(this.value); saveDriverState(ds);">
+            <option value="3" ${ds.vehicleType===3?'selected':''}>3 مقاعد (سيدان)</option>
+            <option value="7" ${ds.vehicleType===7?'selected':''}>7 مقاعد (SUV كبير/هايس)</option>
+            <option value="9" ${ds.vehicleType===9?'selected':''}>9 مقاعد (فان/هايس)</option>
+          </select>
+          <label>رقم اللوحة:</label>
+          <input class="input" value="${ds.plate}" onchange="ds.plate=this.value; saveDriverState(ds);">
+          <label style="display:flex;gap:8px;align-items:center;margin:8px 0;">
+            <input type="checkbox" id="agree1" onchange="document.getElementById('startBtn').disabled=!this.checked">
+            أقر بجاهزية السيارة (نظيفة/مكيف/مقاعد/إطارات)
+          </label>
+          <label style="display:flex;gap:8px;align-items:center;">
+            <input type="checkbox" id="agree2" onchange="document.getElementById('startBtn').disabled=!this.checked">
+            أوافق على الالتزامات (الحجز الموجه ملزم · عمولة 13%)
+          </label>
+          <button class="btn" id="startBtn" disabled onclick="ds.verified=true; saveDriverState(ds); screen='ready'; render();">متابعة لجاهزية السيارة</button>
         </div>`;
     }
 
-    else if(screen==='home'){
+    // ====== 2. جاهزية السيارة ======
+    else if(screen==='ready'){
       c.innerHTML=`
-        <div class="hero-full"><img src="${driverAvailable?IMG.road:IMG.desert}"><div class="hero-text"><h2>${driverAvailable?'🟢 متاح لاستقبال الركاب':'🔴 غير متاح حالياً'}</h2><p>الأولوية: #1 (FIFO) · اضغط للتبديل</p></div></div>
-        <button class="btn btn-sec" onclick="driverAvailable=!driverAvailable; render();">${driverAvailable?'إيقاف التوفر مؤقتاً':'تفعيل "متاح" الآن'}</button>
-        <div class="plain-card" style="margin-top:12px;">
-          <h3>💰 ما لك وما عليك</h3>
-          <p>سعر الرحلة: 520 ريال · عمولة المنصة 13% (68 ريال)</p>
-          <p><b>💰 صافي أرباحك: 452 ريال</b></p>
-          <p style="font-size:12px;color:#666;">الالتزامات: التواجد قبل 15 دقيقة · نظافة السيارة · عدم الإلغاء إلا بعذر</p>
+        <div class="hero-full"><img src="${IMG.car}"><div class="hero-text"><h2>✅ جاهزية السيارة</h2><p>يجب إقرار الجاهزية قبل التفعيل</p></div></div>
+        <div class="plain-card">
+          <h3>قائمة الجاهزية</h3>
+          <div class="checklist-item"><span>🔧 الفحص الدوري</span><span class="badge badge-blue">✅ تم</span></div>
+          <div class="checklist-item"><span>🧼 نظافة السيارة</span><input type="checkbox" id="c1" onchange="checkAllReady()"></div>
+          <div class="checklist-item"><span>❄️ التكييف يعمل</span><input type="checkbox" id="c2" onchange="checkAllReady()"></div>
+          <div class="checklist-item"><span>🪑 المقاعد سليمة</span><input type="checkbox" id="c3" onchange="checkAllReady()"></div>
+          <div class="checklist-item"><span>⚙️ الإطارات جيدة</span><input type="checkbox" id="c4" onchange="checkAllReady()"></div>
+          <div class="checklist-item"><span>🛑 المكابح سليمة</span><input type="checkbox" id="c5" onchange="checkAllReady()"></div>
+          <div class="checklist-item"><span>🪞 المرايا والأنوار</span><input type="checkbox" id="c6" onchange="checkAllReady()"></div>
+          <button class="btn" id="readyBtn" disabled onclick="screen='home'; render();">تفعيل لوحة الكابتن</button>
+        </div>`;
+    }
+
+    // ====== 3. لوحة الكابتن الرئيسية ======
+    else if(screen==='home'){
+      const pending = pendingBookings.length;
+      const currentNetEstimate = 452;
+      c.innerHTML=`
+        <div class="hero-full"><img src="${ds.available?IMG.road:IMG.desert}">
+          <div class="hero-text">
+            <h2>${ds.available ? '🟢 متاح لاستقبال الركاب' : '🔴 غير متاح حالياً'}</h2>
+            <p>${ds.mode==='traveling'?'🚗 مسافر في الخط':'الأولوية: #'+ds.priority+' (FIFO بين المتاحين)'}</p>
+          </div>
         </div>
 
-        <h3 style="margin:14px 0 8px;">🔔 إشعارات الحجوزات الموجهة (${active.length})</h3>
-        ${active.length===0?'<div class="plain-card"><p>لا توجد طلبات جديدة. افتح <a href="client.html" style="color:#0F6B4F;font-weight:bold;">واجهة العميل</a> واحجز رحلة لتظهر هنا فوراً!</p></div>':''}
-        ${active.map(b=>`
-          <div class="plain-card" style="border-right:4px solid #0F6B4F;">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><b>${b.id} — ${b.type}</b><span class="badge">${b.status}</span></div>
-            <p style="margin-top:6px;">👤 العميل: <b>${b.clientName}</b> · 📱 ${b.clientPhone}</p>
-            <p>🆔 الهوية: ${b.clientId}</p>
-            <p>📍 من: ${b.from} → إلى: ${b.to}</p>
-            <p>📌 نقطة التجمع: <b>${b.pickup}</b></p>
-            <p>📋 التفاصيل: ${b.details}</p>
-            <p>💰 المبلغ: <b>${b.price} ريال</b> (صافي لك: ${(b.price*0.87).toFixed(0)} ريال)</p>
-            ${b.type==='طرد'?`
-              <input class="input" id="code-${b.id}" placeholder="أدخل كود تسليم الطرد (6 أرقام)">
-              <button class="btn" onclick="deliver('${b.id}')">تأكيد تسليم الطرد</button>
-            `:`
-              <button class="btn btn-warn" onclick="screen='travel'; render();">🚗 اكتفيت — انطلاق للخط</button>
-            `}
-          </div>
-        `).join('')}
+        <button class="available-toggle ${ds.available?'on':'off'}" onclick="setAvailable(${!ds.available})">
+          ${ds.available ? '🔴 إيقاف التوفر مؤقتاً' : '🟢 تفعيل "متاح لاستقبال الركاب"'}
+        </button>
+
+        <div class="stat-grid">
+          <div class="stat-box"><p>الطلبات الجديدة</p><h2>${pending}</h2></div>
+          <div class="stat-box"><p>أولويتك بين المتاحين</p><h2>#${ds.priority}</h2></div>
+          <div class="stat-box"><p>تقييمك العام</p><h2>⭐ ${ds.rating}</h2></div>
+          <div class="stat-box"><p>رحلاتك المكتملة</p><h2>${ds.totalBookings}</h2></div>
+        </div>
+
+        <div class="plain-card">
+          <h3>🚙 معلومات المركبة</h3>
+          <p>نوع السيارة: ${ds.vehicleType} مقاعد</p>
+          <p>🪪 رقم اللوحة: ${ds.plate}</p>
+          <p>📍 موقعك الحالي: <b>الرياض</b></p>
+          <p>💵 عمولة المنصة: 13% على كل حجز</p>
+          <p>💰 صافي أرباحك للرحلة النموذجية: <b>${currentNetEstimate} ريال</b> (بعد العمولة 68 ريال)</p>
+        </div>
+
+        <div class="plain-card">
+          <h3>📌 التزاماتك</h3>
+          <p>• التواجد قبل 15 دقيقة من الموعد</p>
+          <p>• الحجز الموجه ملزم (لا رفض صامت)</p>
+          <p>• الإلغاء مسموح فقط بسبب إلزامي</p>
+          <p>• الإلغاء المتكرر يخفض أولويتك مؤقتاً</p>
+          <p>• عدم رفع الإيراد عبر منصات أخرى</p>
+        </div>
+
+        ${pending>0 ? `<button class="btn btn-warn" onclick="screen='bookings'; render();">🔔 لديك ${pending} طلب بانتظار المراجعة</button>`:''}
       `;
     }
 
-    else if(screen==='travel'){
+    // ====== 4. الطلبات الموجهة ======
+    else if(screen==='bookings'){
+      if(db.length===0){
+        c.innerHTML=`
+          <div class="plain-card" style="text-align:center;padding:26px;">
+            <div style="font-size:52px;">📭</div>
+            <h3 style="margin:8px 0;">لا توجد طلبات حالياً</h3>
+            <p style="font-size:12px;color:#666;">اذهب إلى <a href="client.html" style="color:#0F6B4F;font-weight:bold;">واجهة العميل</a> واحجز رحلة لتظهر هنا فوراً</p>
+          </div>`;
+        return;
+      }
+
+      c.innerHTML=`<h3 style="margin-bottom:8px;">📋 الطلبات الموجهة (${db.length})</h3>` +
+      db.map(b=>{
+        const isParcel = b.type==='طرد';
+        const isPending = b.status==='موجه للكابتن (ملزم)';
+        const isAccepted = b.status==='مقبول من الكابتن ✅';
+        const isTraveling = b.status==='في الطريق 🚗';
+        const isDone = b.status==='تم التسليم ✅';
+        const isCanceled = b.status.includes('ملغي');
+        const net = Math.round(b.price * 0.87);
+        const commission = Math.round(b.price * 0.13);
+        const statusClass = isDone?'badge-blue':isCanceled?'badge-red':isPending?'badge-warn':'badge';
+
+        return `
+          <div class="booking-card ${isParcel?'parcel':''} ${isPending?'urgent':''}">
+            <div class="row">
+              <b>${b.id} — ${b.type}</b>
+              <span class="badge ${statusClass}">${b.status}</span>
+            </div>
+            <p style="margin-top:6px;">👤 <b>العميل:</b> ${b.clientName}</p>
+            <p>📱 <b>الجوال:</b> ${b.clientPhone}</p>
+            <p>🆔 <b>الهوية:</b> ${b.clientId}</p>
+            <p>📍 <b>المسار:</b> ${b.from} → ${b.to}</p>
+            <p>📌 <b>نقطة التجمع:</b> ${b.pickup}</p>
+            <p>📋 <b>التفاصيل:</b> ${b.details||'-'}</p>
+            <hr style="margin:6px 0;">
+            <div class="price-row"><span>💰 السعر الإجمالي:</span><b>${b.price} ريال</b></div>
+            <div class="price-row"><span>📊 عمولة المنصة (13%):</span><span>${commission} ريال</span></div>
+            <div class="price-row total"><span>💵 صافي أرباحك:</span><span>${net} ريال</span></div>
+            <p style="font-size:10.5px;color:#888;">🕒 ${b.date||''}</p>
+
+            ${isPending && !isParcel ? `
+              <div class="row" style="margin-top:8px;">
+                <button class="btn" style="flex:1;margin:0;" onclick="acceptBooking('${b.id}')">✅ قبول</button>
+                <button class="btn btn-danger" style="flex:1;margin:0;" onclick="rejectBooking('${b.id}')">لا أستطيع التنفيذ</button>
+              </div>` : ''}
+
+            ${isAccepted && !isParcel ? `
+              <button class="btn btn-warn" style="margin-top:8px;" onclick="startTrip('${b.id}')">🚗 اكتفيت — انطلاق للخط</button>` : ''}
+
+            ${isTraveling && !isParcel ? `
+              <button class="btn" style="margin-top:8px;" onclick="arrived()">🏁 وصلت — إنهاء الرحلة</button>` : ''}
+
+            ${isParcel && isPending ? `
+              <button class="btn btn-warn" style="margin-top:8px;" onclick="screen='parcelPricing'; render();">💰 تسعير الطرد</button>` : ''}
+
+            ${isParcel && isAccepted ? `
+              <label style="margin-top:8px;">🔐 أدخل كود التسليم:</label>
+              <input class="input" id="code-${b.id}" maxlength="6" placeholder="6 أرقام">
+              <button class="btn" onclick="deliverParcel('${b.id}')">تأكيد التسليم</button>` : ''}
+
+            ${isParcel && b.status.includes('بانتظار') ? `
+              <p style="color:#ED6C02;font-weight:bold;margin-top:6px;">💰 السعر المُرسل: ${b.price} ريال — بانتظار دفع العميل</p>` : ''}
+
+            ${isDone ? `
+              <p style="color:#2E7D32;font-weight:bold;margin-top:6px;">✅ تم التسليم — صافي أرباحك ${net} ريال</p>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // ====== 5. تسعير الطرد ======
+    else if(screen==='parcelPricing'){
+      const pendingParcel = db.find(b=>b.type==='طرد' && b.status==='موجه للكابتن (ملزم)');
+      if(!pendingParcel){
+        c.innerHTML=`<div class="plain-card"><p>لا توجد طرود بانتظار التسعير.</p><button class="btn btn-sec" onclick="screen='bookings'; render();">رجوع للطلبات</button></div>`;
+        return;
+      }
       c.innerHTML=`
-        <div class="hero-full"><img src="${IMG.desert}"><div class="hero-text"><h2>🚗 مسافر في الخط</h2><p>الحجوزات الجديدة تنتقل للتالي في الترتيب</p></div></div>
-        <div class="plain-card"><h3>🏁 الرحلة جارية</h3><p>الحجوزات المؤكدة تبقى معك، والطلبات الجديدة تتجه للكابتن التالي.</p><button class="btn" onclick="screen='home'; render();">🏁 وصلت — إنهاء الرحلة</button></div>`;
+        <div class="plain-card" style="background:#FFF8E1;">
+          <h3>🔔 طلب تسعير طرد</h3>
+          <p>👤 العميل: ${pendingParcel.clientName} · 📱 ${pendingParcel.clientPhone}</p>
+          <p>📍 ${pendingParcel.from} → ${pendingParcel.to}</p>
+          <p>📋 ${pendingParcel.details}</p>
+        </div>
+        <div class="plain-card">
+          <h3>💰 تسعير الطرد</h3>
+          <label>سعر النقل (ريال):</label>
+          <input class="input" id="basePrice" type="number" value="50" oninput="updateParcelPreview()">
+          <label>نوع الطرد:</label>
+          <select class="input" id="parcelType">
+            <option>وثيقة/مستند</option>
+            <option>طرد صغير</option>
+            <option>أمانة</option>
+          </select>
+          <label>رقم الشنطة:</label>
+          <input class="input" id="parcelBag" value="SH-001">
+          <div class="plain-card" id="parcelCalc" style="background:#f7faf8;"></div>
+          <button class="btn" onclick="priceParcel('${pendingParcel.id}'); screen='bookings'; render();">إرسال عرض السعر للعميل</button>
+        </div>`;
+      updateParcelPreview();
+    }
+
+    // ====== 6. مسافر في الخط ======
+    else if(screen==='traveling'){
+      const activeTrip = db.find(b=>b.status==='في الطريق 🚗');
+      if(!activeTrip){
+        c.innerHTML=`<div class="plain-card"><p>لا توجد رحلة نشطة.</p><button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button></div>`;
+        return;
+      }
+      c.innerHTML=`
+        <div class="hero-full"><img src="${IMG.road}"><div class="hero-text"><h2>🚗 مسافر في الخط</h2><p>لا يستقبل حجوزات جديدة</p></div></div>
+        <div class="plain-card">
+          <h3>الرحلة النشطة (${activeTrip.id})</h3>
+          <p>📍 المسار: ${activeTrip.from} → ${activeTrip.to}</p>
+          <p>👤 العميل: ${activeTrip.clientName} · 📱 ${activeTrip.clientPhone}</p>
+          <p>📌 نقطة التجمع: ${activeTrip.pickup}</p>
+          <p>📋 ${activeTrip.details}</p>
+          <p>💰 صافي أرباحك: ${Math.round(activeTrip.price*0.87)} ريال</p>
+          <div class="timeline">
+            <div>🚗 08:00 انطلقت</div>
+            <div>📍 08:30 الوصول لنقطة التجمع</div>
+            <div>⏸️ 10:00 استراحة 15 د</div>
+            <div>🏁 12:30 الوصول للوجهة</div>
+          </div>
+        </div>
+        <div class="plain-card">
+          <h3>💬 تواصل مع العميل</h3>
+          <div class="chat-box">
+            <div class="chat-msg chat-driver">مرحباً، أنا في طريقي إلى نقطة التجمع</div>
+            <div class="chat-msg chat-user">تمام، بانتظارك عند البوابة 3</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sec" style="flex:1;margin:0;" onclick="alert('📞 جاري الاتصال بالعميل...')">📞 اتصال</button>
+            <button class="btn btn-sec" style="flex:1;margin:0;" onclick="alert('💬 فتح واتساب...')">💬 واتساب</button>
+          </div>
+          <button class="btn btn-danger" onclick="alert('🚨 تم إبلاغ الدعم عن طارئ')">🚨 طارئ</button>
+        </div>
+        <button class="btn" onclick="arrived()">🏁 وصلت — إنهاء الرحلة</button>
+      `;
+    }
+
+    // ====== 7. الأرباح ======
+    else if(screen==='earnings'){
+      const doneBookings = db.filter(b=>b.status==='تم التسليم ✅');
+      const totalEarned = doneBookings.reduce((s,b)=>s+Math.round(b.price*0.87),0);
+      const totalComm = doneBookings.reduce((s,b)=>s+Math.round(b.price*0.13),0);
+      const totalVat = doneBookings.reduce((s,b)=>s+Math.round(b.price - b.price/1.15),0);
+      const pending = db.filter(b=>b.status==='موجه للكابتن (ملزم)' || b.status==='مقبول من الكابتن ✅');
+      const pendingEarnings = pending.reduce((s,b)=>s+Math.round(b.price*0.87),0);
+
+      c.innerHTML=`
+        <div class="hero-full"><img src="${IMG.riyadh}"><div class="hero-text"><h2>💰 الأرباح والتحليلات</h2><p>ملخص إيراداتك ورسوم المنصة</p></div></div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><p>صافي أرباحك المؤكد</p><h2>${totalEarned}</h2></div>
+          <div class="stat-box"><p>أرباح قيد التنفيذ</p><h2>${pendingEarnings}</h2></div>
+          <div class="stat-box"><p>عمولة المنصة (13%)</p><h2>${totalComm}</h2></div>
+          <div class="stat-box"><p>ضريبة القيمة المضافة 15%</p><h2>${totalVat}</h2></div>
+        </div>
+
+        <div class="plain-card">
+          <h3>💵 الرصيد والتحويلات</h3>
+          <p>الرصيد الحالي: <b>${ds.walletBalance} ريال</b></p>
+          <p>رقم IBAN: SA00 0000 0000 0000 0000</p>
+          <button class="btn" onclick="ds.walletBalance=0; saveDriverState(ds); alert('تم إرسال طلب تحويل ${ds.walletBalance} ريال لحسابك البنكي خلال 24 ساعة'); render();">تحويل الرصيد لحسابي البنكي</button>
+        </div>
+
+        <div class="plain-card">
+          <h3>📋 سجل المعاملات</h3>
+          ${doneBookings.length===0?'<p style="font-size:12px;color:#666;">لا توجد معاملات مكتملة بعد.</p>':doneBookings.map(b=>`
+            <div style="border-top:1px solid #eee;padding:8px 0;">
+              <div class="row"><b>${b.id} — ${b.type}</b><span class="badge">✅ مكتمل</span></div>
+              <p style="font-size:11.5px;">${b.from} → ${b.to}</p>
+              <p style="font-size:11px;">السعر: ${b.price} · عمولة: ${Math.round(b.price*0.13)} · صافي: <b>${Math.round(b.price*0.87)} ر.س</b></p>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="plain-card">
+          <h3>📊 إحصائيات الأداء</h3>
+          <div class="row"><span>عدد الرحلات المكتملة</span><b>${doneBookings.length}</b></div>
+          <div class="row"><span>متوسط تقييم الركاب</span><b>⭐ ${ds.rating}</b></div>
+          <div class="row"><span>معدل الإلغاء</span><b>0%</b></div>
+          <div class="row"><span>الالتزام بالمواعيد</span><b>100%</b></div>
+          <div class="row"><span>متوسط الأرباح/رحلة</span><b>${doneBookings.length?Math.round(totalEarned/doneBookings.length):0} ر.س</b></div>
+        </div>
+      `;
+    }
+
+    // ====== 8. حسابي ======
+    else if(screen==='account'){
+      c.innerHTML=`
+        <div class="plain-card" style="text-align:center;">
+          <div style="width:70px;height:70px;border-radius:50%;background:#0F6B4F;color:#fff;font-size:28px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;">م</div>
+          <h3>محمد العتيبي</h3>
+          <p style="font-size:11.5px;color:#666;">موثق عبر أبشر ✅ · ⭐ ${ds.rating} (120 رحلة)</p>
+          <p style="font-size:11.5px;color:#666;">🏆 أولويتك: #${ds.priority} بين المتاحين</p>
+        </div>
+
+        <div class="plain-card">
+          <h3>🚙 بيانات المركبة</h3>
+          <p>النوع: ${ds.vehicleType} مقاعد</p>
+          <p>رقم اللوحة: ${ds.plate}</p>
+          <p>اللون: أبيض · الموديل: 2022</p>
+        </div>
+
+        <div class="plain-card">
+          <h3>📄 المستندات</h3>
+          <div class="checklist-item"><span>🪪 الهوية الوطنية</span><span class="badge">✅ سارية</span></div>
+          <div class="checklist-item"><span>🚗 رخصة القيادة</span><span class="badge">✅ سارية (تنتهي 2027)</span></div>
+          <div class="checklist-item"><span>📋 استمارة السيارة</span><span class="badge">✅ سارية</span></div>
+          <div class="checklist-item"><span>🛡️ التأمين</span><span class="badge">✅ ساري (ينتهي 2026)</span></div>
+          <div class="checklist-item"><span>🔧 الفحص الدوري</span><span class="badge badge-warn">⏳ ينتهي قريباً (15 يوم)</span></div>
+          <button class="btn btn-sec" onclick="alert('📅 موعد تجديد الفحص: 15 يناير 2027')">تجديد الفحص الدوري</button>
+        </div>
+
+        <div class="plain-card">
+          <h3>💳 طرق استلام الأرباح</h3>
+          <p>🏦 حساب بنكي (IBAN): SA00 **** **** **** 1234</p>
+          <p>📱 STC Pay: 05XXXXXXXX</p>
+          <button class="btn btn-sec" onclick="alert('إضافة طريقة استلام جديدة')">+ إضافة طريقة</button>
+        </div>
+
+        <div class="plain-card">
+          <h3>⚙️ إعدادات التطبيق</h3>
+          <p>🔔 الإشعارات الصوتية: مفعلة</p>
+          <p>🌐 اللغة: العربية</p>
+          <p>🌙 الوضع الليلي</p>
+          <button class="btn btn-sec" onclick="document.body.classList.toggle('dark')">تبديل الوضع الليلي</button>
+          <button class="btn btn-sec" onclick="alert('سجل الإلغاءات الأسبوعي: 0')">سجل الإلغاءات</button>
+          <button class="btn btn-danger" onclick="alert('🚪 تسجيل الخروج من حساب الكابتن')">تسجيل الخروج</button>
+        </div>
+      `;
+    }
+
+    // ====== 9. الإشعارات ======
+    else if(screen==='notifications'){
+      const n=getNotifs();
+      c.innerHTML=`
+        <div class="plain-card">
+          <div class="row"><h3>🔔 إشعارات الكابتن</h3>
+            <button class="btn btn-sec" style="width:auto;padding:5px 9px;margin:0;" onclick="localStorage.setItem('driver_notifs','[]'); render();">مسح الكل</button>
+          </div>
+          ${n.length===0?'<p>لا توجد إشعارات.</p>':n.map((x,i)=>`
+            <div style="border-top:1px solid #eee;padding:8px 0;" onclick="const nn=getNotifs(); nn[${i}].read=true; localStorage.setItem('driver_notifs',JSON.stringify(nn)); render();">
+              <b>${x.txt}</b>
+              <p style="font-size:11px;color:#888;">${x.time} ${x.read?'✓ مقروء':''}</p>
+            </div>`).join('')}
+        </div>
+        <button class="btn btn-sec" onclick="screen='home'; render();">الرئيسية</button>`;
     }
   }
 
-  function deliver(id){
-    const val = document.getElementById('code-'+id)?.value.trim();
-    const db = getDB();
-    const b = db.find(x=>x.id===id);
-    if(!b) return;
-    if(val === b.code){
-      b.status = 'تم التسليم ✅';
-      saveDB(db);
-      alert('✅ تم تسليم الطرد بنجاح!');
-      render();
-    } else {
-      alert('❌ كود التسليم غير صحيح');
-    }
+  function checkAllReady(){
+    const c1=document.getElementById('c1')?.checked;
+    const c2=document.getElementById('c2')?.checked;
+    const c3=document.getElementById('c3')?.checked;
+    const c4=document.getElementById('c4')?.checked;
+    const c5=document.getElementById('c5')?.checked;
+    const c6=document.getElementById('c6')?.checked;
+    document.getElementById('readyBtn').disabled = !(c1&&c2&&c3&&c4&&c5&&c6);
+  }
+
+  function updateParcelPreview(){
+    const base = Number(document.getElementById('basePrice')?.value || 0);
+    const el = document.getElementById('parcelCalc');
+    if(!el) return;
+    const subtotal = base + 15;
+    const vat = subtotal * 0.15;
+    const total = subtotal + vat;
+    el.innerHTML = `
+      <div class="price-row"><span>سعر الكابتن:</span><span>${base.toFixed(2)} ر.س</span></div>
+      <div class="price-row"><span>ربح التطبيق:</span><span>15.00 ر.س</span></div>
+      <div class="price-row"><span>المجموع الفرعي:</span><span>${subtotal.toFixed(2)} ر.س</span></div>
+      <div class="price-row"><span>ضريبة القيمة المضافة 15%:</span><span>${vat.toFixed(2)} ر.س</span></div>
+      <div class="price-row total"><span>إجمالي العميل:</span><span>${total.toFixed(2)} ر.س</span></div>
+      <div class="price-row" style="color:#0F6B4F;font-weight:bold;"><span>💰 صافي أرباحك:</span><span>${base.toFixed(2)} ر.س</span></div>
+    `;
   }
 
   render();
-  setInterval(render, 2000);
+  setInterval(()=>{ if(screen==='bookings'||screen==='home'||screen==='notifications'||screen==='earnings') render(); }, 2500);
 </script>
 </body>
 </html>
